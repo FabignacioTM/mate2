@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌟 MatesFun - Aprende Números!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --miles2: #FF6B6B; --miles1: #FF8E53;
+    --centenas: #FFC107; --decenas: #4CAF50; --unidades: #2196F3;
+    --bg: #1a1a2e; --card: #16213e; --card2: #0f3460;
+    --star: #FFD700;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: white;
+    overflow-x: hidden;
+  }
+  header {
+    text-align: center;
+    padding: 24px 16px 16px;
+    background: linear-gradient(135deg, #6C3483, #1A5276, #0E6655);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.03) 10px, rgba(255,255,255,0.03) 20px);
+  }
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    color: #FFD700;
+    text-shadow: 3px 3px 0 #c0392b, 0 0 30px rgba(255,215,0,0.4);
+    position: relative;
+  }
+  header p { font-size: 1.1rem; color: #a9cce3; position: relative; margin-top: 4px; }
+
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 18px 12px;
+    flex-wrap: wrap;
+    background: rgba(0,0,0,0.2);
+  }
+  .tab-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    padding: 12px 20px;
+    border: none; cursor: pointer;
+    border-radius: 50px;
+    transition: all 0.3s;
+    letter-spacing: 0.5px;
+  }
+  .tab-btn.t1 { background: linear-gradient(135deg, #FF6B6B, #ee5a24); color: white; }
+  .tab-btn.t2 { background: linear-gradient(135deg, #00d2ff, #3a7bd5); color: white; }
+  .tab-btn.t3 { background: linear-gradient(135deg, #f093fb, #9b59b6); color: white; }
+  .tab-btn.t4 { background: linear-gradient(135deg, #f5576c, #FFD700); color: white; }
+  .tab-btn.t5 { background: linear-gradient(135deg, #43e97b, #38f9d7); color: #1a1a2e; }
+  .tab-btn.t6 { background: linear-gradient(135deg, #fa709a, #fee140); color: #1a1a2e; }
+  .tab-btn.t7 { background: linear-gradient(135deg, #a18cd1, #fbc2eb); color: #1a1a2e; }
+  .tab-btn.active, .tab-btn:hover { transform: scale(1.08) translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.4); }
+  .tab-btn:not(.active) { opacity: 0.6; }
+
+  .section { display: none; padding: 0 16px 40px; max-width: 1000px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  /* ── SHARED COMPONENTS ── */
+  .challenge-box {
+    background: linear-gradient(135deg, #6C3483 0%, #1A5276 100%);
+    border-radius: 24px;
+    padding: 28px 24px;
+    text-align: center;
+    margin-bottom: 24px;
+    border: 3px solid rgba(255,215,0,0.3);
+    position: relative; overflow: hidden;
+  }
+  .challenge-box::after { content:'🎯'; position:absolute; right:20px; top:50%; transform:translateY(-50%); font-size:3rem; opacity:0.3; }
+  .challenge-label { font-size:0.95rem; color:#a9cce3; margin-bottom:8px; text-transform:uppercase; letter-spacing:2px; }
+  .challenge-text { font-family:'Fredoka One',cursive; font-size:clamp(1.6rem,4vw,2.4rem); color:#FFD700; text-shadow:2px 2px 0 #c0392b; line-height:1.3; }
+
+  .legend { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:20px; }
+  .legend-item { display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.08); border-radius:20px; padding:6px 14px; font-size:0.85rem; font-weight:700; }
+  .dot { width:14px; height:14px; border-radius:50%; }
+
+  .pv-table-wrap { background:rgba(255,255,255,0.05); border-radius:20px; padding:20px; margin-bottom:20px; }
+  .pv-headers { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:8px; }
+  .pv-header { text-align:center; font-family:'Fredoka One',cursive; font-size:0.85rem; padding:8px 4px; border-radius:12px 12px 0 0; letter-spacing:0.5px; }
+  .pv-header.m2 { background:var(--miles2); } .pv-header.m1 { background:var(--miles1); }
+  .pv-header.c { background:var(--centenas); color:#333; } .pv-header.d { background:var(--decenas); } .pv-header.u { background:var(--unidades); }
+  .pv-cells { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:12px; }
+  .pv-cell { height:80px; border-radius:0 0 12px 12px; display:flex; align-items:center; justify-content:center; font-family:'Fredoka One',cursive; font-size:2.2rem; cursor:pointer; transition:all 0.2s; border:3px dashed rgba(255,255,255,0.2); position:relative; user-select:none; }
+  .pv-cell.m2 { background:rgba(255,107,107,0.15); border-color:var(--miles2); } .pv-cell.m1 { background:rgba(255,142,83,0.15); border-color:var(--miles1); }
+  .pv-cell.c  { background:rgba(255,193,7,0.15);  border-color:var(--centenas); } .pv-cell.d  { background:rgba(76,175,80,0.15);  border-color:var(--decenas); } .pv-cell.u  { background:rgba(33,150,243,0.15); border-color:var(--unidades); }
+  .pv-cell:hover { transform:scale(1.05); }
+  .pv-cell.has-digit { border-style:solid; }
+  .pv-cell.drop-over { border-style:solid; transform:scale(1.08); filter:brightness(1.3); box-shadow:0 0 0 4px white; }
+
+  .digit-bank { background:rgba(255,255,255,0.05); border-radius:16px; padding:16px; margin-bottom:16px; }
+  .digit-bank-label { font-size:0.85rem; color:#85c1e9; margin-bottom:10px; text-transform:uppercase; letter-spacing:1px; }
+  .digits-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .digit-chip { width:54px; height:54px; border-radius:12px; font-family:'Fredoka One',cursive; font-size:1.6rem; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; justify-content:center; border:none; box-shadow:0 4px 0 rgba(0,0,0,0.3); }
+  .digit-chip:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,0.3); }
+  .digit-chip:hover { transform:translateY(-3px) scale(1.1); }
+  .digit-chip.selected { box-shadow:0 0 0 4px white, 0 4px 0 rgba(0,0,0,0.3); transform:scale(1.1); }
+
+  .game-controls { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-bottom:20px; }
+  .btn { font-family:'Fredoka One',cursive; font-size:1.1rem; padding:12px 28px; border:none; cursor:pointer; border-radius:50px; transition:all 0.2s; box-shadow:0 4px 0 rgba(0,0,0,0.3); }
+  .btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,0.3); }
+  .btn:hover { transform:translateY(-2px); box-shadow:0 6px 0 rgba(0,0,0,0.3); }
+  .btn-check { background:linear-gradient(135deg,#00b09b,#96c93d); color:white; }
+  .btn-next  { background:linear-gradient(135deg,#f093fb,#f5576c); color:white; }
+  .btn-hint  { background:linear-gradient(135deg,#ffecd2,#fcb69f); color:#333; }
+  .btn-clear { background:linear-gradient(135deg,#667eea,#764ba2); color:white; }
+
+  .feedback { text-align:center; font-family:'Fredoka One',cursive; font-size:1.8rem; padding:16px; border-radius:16px; margin-bottom:16px; display:none; animation:pop 0.4s ease; }
+  .feedback.correct { background:linear-gradient(135deg,#00b09b,#96c93d); }
+  .feedback.wrong   { background:linear-gradient(135deg,#f093fb,#f5576c); }
+  @keyframes pop { 0%{transform:scale(0.7)} 70%{transform:scale(1.1)} 100%{transform:scale(1)} }
+
+  .score-bar { display:flex; justify-content:center; gap:24px; background:rgba(255,255,255,0.05); border-radius:16px; padding:14px; margin-bottom:16px; flex-wrap:wrap; }
+  .score-item { text-align:center; }
+  .score-num { font-family:'Fredoka One',cursive; font-size:2rem; }
+  .score-lbl { font-size:0.75rem; color:#85c1e9; text-transform:uppercase; letter-spacing:1px; }
+  .score-num.correct { color:#96c93d; } .score-num.wrong { color:#f5576c; } .score-num.total { color:#FFD700; }
+  .stars { font-size:1.5rem; letter-spacing:4px; }
+
+  .hint-box { background:rgba(255,193,7,0.1); border:2px solid rgba(255,193,7,0.4); border-radius:16px; padding:16px; margin-bottom:16px; display:none; }
+  .hint-title { font-weight:800; color:#FFD700; margin-bottom:8px; }
+  .hint-detail { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .hint-piece { padding:6px 14px; border-radius:8px; font-family:'Fredoka One',cursive; font-size:1.1rem; }
+
+  .mult-section h2 { font-family:'Fredoka One',cursive; font-size:2rem; color:#FFD700; text-align:center; margin-bottom:6px; }
+  .mult-section p.sub { text-align:center; color:#85c1e9; margin-bottom:20px; }
+  .mult-progress { background:rgba(255,255,255,0.1); border-radius:50px; height:12px; margin-bottom:20px; overflow:hidden; }
+  .mult-progress-bar { height:100%; border-radius:50px; background:linear-gradient(90deg,#00b09b,#96c93d); transition:width 0.5s ease; }
+  .mult-card { background:linear-gradient(135deg,#1a1a2e,#16213e); border:3px solid rgba(255,215,0,0.3); border-radius:24px; padding:32px 24px; text-align:center; margin-bottom:20px; position:relative; }
+  .mult-emoji { font-size:4rem; display:block; margin-bottom:16px; animation:bounce 1s ease infinite alternate; }
+  @keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-8px)} }
+  .mult-problem { font-family:'Fredoka One',cursive; font-size:clamp(2.5rem,8vw,4rem); color:#FFD700; margin-bottom:8px; }
+  .mult-context { color:#85c1e9; font-size:1rem; margin-bottom:24px; min-height:24px; }
+
+  .choices-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:500px; margin:0 auto 20px; }
+  .choice-btn { font-family:'Fredoka One',cursive; font-size:1.8rem; padding:20px 16px; border:none; cursor:pointer; border-radius:16px; transition:all 0.2s; box-shadow:0 5px 0 rgba(0,0,0,0.3); color:white; }
+  .choice-btn:nth-child(1) { background:linear-gradient(135deg,#FF6B6B,#ee5a24); }
+  .choice-btn:nth-child(2) { background:linear-gradient(135deg,#6C3483,#9B59B6); }
+  .choice-btn:nth-child(3) { background:linear-gradient(135deg,#0E6655,#27AE60); }
+  .choice-btn:nth-child(4) { background:linear-gradient(135deg,#1A5276,#2980B9); }
+  .choice-btn:hover { transform:translateY(-4px) scale(1.03); box-shadow:0 9px 0 rgba(0,0,0,0.3); }
+  .choice-btn:active { transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,0.3); }
+  .choice-btn.correct { background:linear-gradient(135deg,#00b09b,#96c93d) !important; box-shadow:0 0 0 5px #96c93d; pointer-events:none; }
+  .choice-btn.wrong   { background:linear-gradient(135deg,#555,#333) !important; opacity:0.5; pointer-events:none; }
+
+  .mult-visual { background:rgba(255,255,255,0.05); border-radius:16px; padding:16px; margin-bottom:16px; font-size:1.4rem; min-height:60px; display:none; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; letter-spacing:2px; }
+  .mult-streak { display:flex; justify-content:center; gap:20px; margin-bottom:16px; flex-wrap:wrap; }
+  .streak-box { background:rgba(255,255,255,0.07); border-radius:12px; padding:10px 20px; text-align:center; }
+  .streak-num { font-family:'Fredoka One',cursive; font-size:1.8rem; }
+  .streak-lbl { font-size:0.75rem; color:#85c1e9; letter-spacing:1px; }
+  .streak-num.fire { color:#FF6B6B; }
+  .progress-label { text-align:center; font-size:0.9rem; color:#85c1e9; margin-bottom:6px; }
+
+  .pat-sequence { display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; margin:16px 0 20px; }
+  .pat-num { font-family:'Fredoka One',cursive; font-size:clamp(1.8rem,5vw,2.6rem); background:linear-gradient(135deg,#6C3483,#1A5276); color:#FFD700; padding:12px 20px; border-radius:14px; min-width:70px; text-align:center; box-shadow:0 4px 0 rgba(0,0,0,0.3); border:3px solid rgba(255,215,0,0.3); }
+  .pat-num.missing { background:linear-gradient(135deg,#f093fb,#f5576c); color:white; animation:pulseQ 1.2s ease infinite; border-style:dashed; }
+  @keyframes pulseQ { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  .pat-arrow { font-size:1.6rem; color:#FFD700; opacity:0.7; }
+  .pat-rule-banner { background:rgba(255,193,7,0.15); border:2px dashed rgba(255,193,7,0.5); border-radius:14px; padding:10px 16px; text-align:center; margin-bottom:14px; font-size:1rem; color:#FFD700; font-weight:700; }
+
+  /* ══════════════════════════════════════════════════
+     NUEVA SECCIÓN 5 — MULTIPLICACIONES GRANDES
+  ══════════════════════════════════════════════════ */
+  .bigmul-card {
+    background: linear-gradient(135deg, #0d1b2a, #1b2a3b);
+    border: 3px solid rgba(67, 233, 123, 0.35);
+    border-radius: 24px;
+    padding: 28px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .bigmul-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    color: #43e97b;
+    margin-bottom: 6px;
+    text-shadow: 2px 2px 0 #0E6655;
+  }
+  /* Descomposición visual */
+  .decomp-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+  .decomp-box {
+    border-radius: 14px;
+    padding: 14px 22px;
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+  }
+  .decomp-small  { background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; }
+  .decomp-zeros  { background: linear-gradient(135deg, #43e97b, #0E6655); color: white; }
+  .decomp-result { background: linear-gradient(135deg, #FFD700, #f39c12); color: #1a1a2e; }
+  .decomp-op     { font-size: 1.8rem; color: #FFD700; font-family: 'Fredoka One', cursive; }
+
+  .step-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .step-card {
+    background: rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 18px 14px;
+    text-align: center;
+    border: 2px solid rgba(67,233,123,0.2);
+  }
+  .step-num-badge {
+    width: 32px; height: 32px;
+    background: #43e97b;
+    color: #1a1a2e;
+    border-radius: 50%;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 8px;
+    box-shadow: 0 3px 0 #0E6655;
+  }
+  .step-card p { font-size: 0.9rem; color: #a9cce3; line-height: 1.4; }
+  .step-card strong { color: #FFD700; }
+
+  .bigmul-example-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: rgba(67,233,123,0.07);
+    border-radius: 14px;
+    padding: 14px;
+    margin: 10px 0;
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+  }
+  .bigmul-example-row .arrow-step { color: #43e97b; font-size: 1.3rem; }
+  .bigmul-example-row .eq  { color: #FFD700; }
+  .bigmul-example-row .res { color: #43e97b; }
+
+  .zeros-count {
+    background: rgba(255,215,0,0.1);
+    border: 2px solid rgba(255,215,0,0.3);
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    color: #FFD700;
+    margin: 8px 0 16px;
+    text-align: center;
+  }
+
+  /* ══════════════════════════════════════════════════
+     NUEVA SECCIÓN 6 — DIVISIBILIDAD
+  ══════════════════════════════════════════════════ */
+  .divis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .divis-card {
+    border-radius: 20px;
+    padding: 20px 18px;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid transparent;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+  .divis-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
+  .divis-card .d-number {
+    font-family: 'Fredoka One', cursive;
+    font-size: 3.5rem;
+    line-height: 1;
+    margin-bottom: 4px;
+    position: relative;
+    z-index:1;
+  }
+  .divis-card .d-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+    position: relative; z-index:1;
+  }
+  .divis-card .d-rule {
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.85);
+    position: relative; z-index:1;
+  }
+  .divis-card .d-example {
+    margin-top: 10px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    color: #FFD700;
+    position: relative; z-index:1;
+    font-weight:700;
+  }
+  .divis-card .d-emoji {
+    position: absolute; right: 14px; top: 14px;
+    font-size: 2.5rem; opacity: 0.2;
+  }
+  /* colores por número */
+  .d2  { background: linear-gradient(135deg,#c0392b,#8e1a1a); border-color:rgba(255,100,100,0.4); }
+  .d3  { background: linear-gradient(135deg,#1A5276,#0d3556); border-color:rgba(41,128,185,0.4); }
+  .d4  { background: linear-gradient(135deg,#117a65,#0a5344); border-color:rgba(39,174,96,0.4); }
+  .d5  { background: linear-gradient(135deg,#7d6608,#5a4a02); border-color:rgba(255,193,7,0.4); }
+  .d6  { background: linear-gradient(135deg,#6C3483,#4a235a); border-color:rgba(155,89,182,0.4); }
+  .d7  { background: linear-gradient(135deg,#1a3a4a,#0d2030); border-color:rgba(52,152,219,0.4); }
+  .d8  { background: linear-gradient(135deg,#784212,#4a2700); border-color:rgba(230,126,34,0.4); }
+  .d9  { background: linear-gradient(135deg,#145a32,#0a3d22); border-color:rgba(39,174,96,0.4); }
+  .d10 { background: linear-gradient(135deg,#212f3d,#1a2530); border-color:rgba(149,165,166,0.4); }
+
+  .divis-section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem;
+    color: #FFD700;
+    text-align: center;
+    margin: 24px 0 12px;
+    text-shadow: 2px 2px 0 #c0392b;
+  }
+
+  .divis-quiz-card {
+    background: linear-gradient(135deg,#1b2838,#2a3a4a);
+    border: 3px solid rgba(255,215,0,0.25);
+    border-radius: 22px;
+    padding: 24px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .divis-big-num {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(3rem, 10vw, 5rem);
+    color: #FFD700;
+    text-shadow: 3px 3px 0 #c0392b;
+    display: block;
+    margin: 10px 0;
+    animation: pulseNum 2s ease infinite;
+  }
+  @keyframes pulseNum { 0%,100%{text-shadow:3px 3px 0 #c0392b} 50%{text-shadow:3px 3px 0 #c0392b, 0 0 20px rgba(255,215,0,0.5)} }
+  .divis-ask { font-size:1rem; color:#a9cce3; }
+  .divis-choices { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:16px; }
+  .divis-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    padding: 12px 22px;
+    border: none; cursor: pointer;
+    border-radius: 50px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+    color: white;
+  }
+  .divis-btn:hover { transform: translateY(-3px); box-shadow: 0 7px 0 rgba(0,0,0,0.3); }
+  .divis-btn.d-yes { background: linear-gradient(135deg, #27AE60, #1E8449); }
+  .divis-btn.d-no  { background: linear-gradient(135deg, #c0392b, #922b21); }
+  .divis-btn.d-cor { background: linear-gradient(135deg, #00b09b, #96c93d) !important; pointer-events:none; box-shadow: 0 0 0 4px #96c93d; }
+  .divis-btn.d-wrg { background: linear-gradient(135deg, #555, #333) !important; opacity:0.4; pointer-events:none; }
+  .divis-explain {
+    background: rgba(255,215,0,0.1);
+    border: 2px dashed rgba(255,215,0,0.3);
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    color: #FFD700;
+    margin-bottom: 14px;
+    display: none;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  /* ══════════════════════════════════════════════════
+     NUEVA SECCIÓN 7 — PAPOMUDAS
+  ══════════════════════════════════════════════════ */
+  .papomudas-card {
+    background: linear-gradient(135deg, #1a0a2e, #2d1058);
+    border: 3px solid rgba(251,194,235,0.35);
+    border-radius: 24px;
+    padding: 28px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .papomudas-info {
+    background: rgba(251,194,235,0.07);
+    border: 2px dashed rgba(251,194,235,0.3);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+  .papo-order-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .papo-badge {
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.95rem;
+    padding: 6px 14px;
+    border-radius: 50px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+  }
+  .pb-p  { background:linear-gradient(135deg,#fa709a,#ee5a24); color:white; }
+  .pb-a  { background:linear-gradient(135deg,#FFD700,#f39c12); color:#1a1a2e; }
+  .pb-po { background:linear-gradient(135deg,#a18cd1,#fbc2eb); color:#1a1a2e; }
+  .pb-m  { background:linear-gradient(135deg,#43e97b,#38f9d7); color:#1a1a2e; }
+  .pb-u  { background:linear-gradient(135deg,#00d2ff,#3a7bd5); color:white; }
+  .pb-d  { background:linear-gradient(135deg,#f093fb,#f5576c); color:white; }
+  .pb-as { background:linear-gradient(135deg,#ff6b6b,#c0392b); color:white; }
+  .papo-arrow { color:#FFD700; font-size:1.1rem; }
+
+  .papo-problem-display {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.6rem, 5vw, 2.8rem);
+    color: #FFD700;
+    text-shadow: 2px 2px 0 #6C3483;
+    margin: 16px 0;
+    min-height: 2.8rem;
+  }
+  .papo-highlight-op {
+    display: inline-block;
+    background: rgba(251,194,235,0.2);
+    border-radius: 8px;
+    padding: 0 8px;
+    margin: 0 2px;
+    border: 2px solid rgba(251,194,235,0.5);
+    animation: glowOp 1.5s ease infinite;
+  }
+  @keyframes glowOp { 0%,100%{border-color:rgba(251,194,235,0.5)} 50%{border-color:rgba(251,194,235,1)} }
+
+  .papo-step-hint {
+    background: rgba(255,215,0,0.1);
+    border: 2px solid rgba(255,215,0,0.3);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    color: #FFD700;
+    text-align: center;
+    margin-bottom: 12px;
+    display: none;
+    font-weight: 700;
+  }
+
+  .papo-choices-4 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 500px;
+    margin: 0 auto 20px;
+  }
+  .papo-choice-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem;
+    padding: 18px 14px;
+    border: none; cursor: pointer;
+    border-radius: 16px;
+    transition: all 0.2s;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.3);
+    color: white;
+  }
+  .papo-choice-btn:nth-child(1) { background:linear-gradient(135deg,#fa709a,#ee5a24); }
+  .papo-choice-btn:nth-child(2) { background:linear-gradient(135deg,#a18cd1,#fbc2eb); color:#1a1a2e; }
+  .papo-choice-btn:nth-child(3) { background:linear-gradient(135deg,#43e97b,#0E6655); }
+  .papo-choice-btn:nth-child(4) { background:linear-gradient(135deg,#00d2ff,#3a7bd5); }
+  .papo-choice-btn:hover { transform:translateY(-4px) scale(1.03); box-shadow:0 9px 0 rgba(0,0,0,0.3); }
+  .papo-choice-btn:active { transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,0.3); }
+  .papo-choice-btn.correct { background:linear-gradient(135deg,#00b09b,#96c93d) !important; box-shadow:0 0 0 5px #96c93d; pointer-events:none; }
+  .papo-choice-btn.wrong   { background:linear-gradient(135deg,#555,#333) !important; opacity:0.5; pointer-events:none; }
+
+  /* Intermediate steps display */
+  .papo-steps-reveal {
+    background: rgba(255,255,255,0.05);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+    display: none;
+    text-align: left;
+  }
+  .papo-step-line {
+    font-size: 0.9rem;
+    color: #a9cce3;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    line-height: 1.4;
+  }
+  .papo-step-line:last-child { border-bottom: none; }
+  .papo-step-line span { color: #FFD700; font-weight: 700; }
+
+  /* CELEBRATE */
+  .celebrate { position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:999; display:none; align-items:center; justify-content:center; flex-direction:column; gap:16px; text-align:center; }
+  .celebrate.show { display:flex; }
+  .celebrate-title { font-family:'Fredoka One',cursive; font-size:3rem; color:#FFD700; text-shadow:3px 3px 0 #c0392b; animation:pop 0.5s ease; }
+  .confetti-emojis { font-size:3rem; animation:spin 2s linear infinite; }
+  @keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+
+  @media (max-width:500px) {
+    .pv-header { font-size:0.7rem; }
+    .pv-cell   { height:64px; font-size:1.8rem; }
+    .digit-chip{ width:46px; height:46px; font-size:1.4rem; }
+    .choices-grid { grid-template-columns:1fr 1fr; }
+    .choice-btn { font-size:1.4rem; padding:16px 10px; }
+    .divis-grid { grid-template-columns:1fr; }
+    .step-cards { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌟 MatesFun 🌟</h1>
+  <p>¡Aprende números de forma divertida!</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn t1 active" onclick="showTab('numeros')">🔢 Valor Posicional</button>
+  <button class="tab-btn t2" onclick="showTab('multi')">✖️ Multiplicación</button>
+  <button class="tab-btn t3" onclick="showTab('patrones')">🔄 Patrones</button>
+  <button class="tab-btn t4" onclick="showTab('patrones-mul')">🚀 Patrones ×÷</button>
+  <button class="tab-btn t5" onclick="showTab('bigmul')">🏔️ Mult. Grandes</button>
+  <button class="tab-btn t6" onclick="showTab('divisibilidad')">🔍 Divisibilidad</button>
+  <button class="tab-btn t7" onclick="showTab('papomudas')">📐 PAPOMUDAS</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECCIÓN 1 — VALOR POSICIONAL
+════════════════════════════════════════════════════════════ -->
+<div id="numeros" class="section active">
+  <div class="score-bar">
+    <div class="score-item"><div class="score-num correct" id="pv-score-ok">0</div><div class="score-lbl">✅ Correctas</div></div>
+    <div class="score-item"><div class="score-num wrong"   id="pv-score-fail">0</div><div class="score-lbl">❌ Falladas</div></div>
+    <div class="score-item"><div class="score-num total"   id="pv-score-total">0</div><div class="score-lbl">🎯 Intentos</div></div>
+    <div class="score-item"><div class="stars" id="pv-stars">⭐⭐⭐⭐⭐</div><div class="score-lbl">Estrellas</div></div>
+  </div>
+  <div class="challenge-box">
+    <div class="challenge-label">📢 Escribe este número:</div>
+    <div class="challenge-text" id="pv-challenge-text">Cargando...</div>
+    <div class="challenge-hint" id="pv-challenge-hint"></div>
+  </div>
+  <div class="feedback" id="pv-feedback"></div>
+  <div class="hint-box" id="pv-hint-box">
+    <div class="hint-title">💡 Pista:</div>
+    <div class="hint-detail" id="pv-hint-detail"></div>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="dot" style="background:#FF6B6B"></div> Decenas de mil</div>
+    <div class="legend-item"><div class="dot" style="background:#FF8E53"></div> Unidades de mil</div>
+    <div class="legend-item"><div class="dot" style="background:#FFC107"></div> Centenas</div>
+    <div class="legend-item"><div class="dot" style="background:#4CAF50"></div> Decenas</div>
+    <div class="legend-item"><div class="dot" style="background:#2196F3"></div> Unidades</div>
+  </div>
+  <div class="pv-table-wrap">
+    <div class="pv-headers">
+      <div class="pv-header m2">Decenas<br>de mil</div>
+      <div class="pv-header m1">Unidades<br>de mil</div>
+      <div class="pv-header c">Centenas</div>
+      <div class="pv-header d">Decenas</div>
+      <div class="pv-header u">Unidades</div>
+    </div>
+    <div class="pv-cells" id="pv-cells">
+      <div class="pv-cell m2" data-pos="0" onclick="placeDigit(0)"><span class="digit"></span></div>
+      <div class="pv-cell m1" data-pos="1" onclick="placeDigit(1)"><span class="digit"></span></div>
+      <div class="pv-cell c"  data-pos="2" onclick="placeDigit(2)"><span class="digit"></span></div>
+      <div class="pv-cell d"  data-pos="3" onclick="placeDigit(3)"><span class="digit"></span></div>
+      <div class="pv-cell u"  data-pos="4" onclick="placeDigit(4)"><span class="digit"></span></div>
+    </div>
+  </div>
+  <div class="digit-bank">
+    <div class="digit-bank-label">👆 ¡Toca un número y luego una casilla! Puedes usar el mismo varias veces.</div>
+    <div class="digits-row" id="pv-digit-bank"></div>
+  </div>
+  <div class="game-controls">
+    <button class="btn btn-hint"  onclick="showHint()">💡 Pista</button>
+    <button class="btn btn-clear" onclick="clearTable()">🗑️ Borrar</button>
+    <button class="btn btn-check" onclick="checkAnswer()">✅ Verificar</button>
+    <button class="btn btn-next"  onclick="nextChallenge()">➡️ Siguiente</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECCIÓN 2 — MULTIPLICACIÓN
+════════════════════════════════════════════════════════════ -->
+<div id="multi" class="section">
+  <div class="mult-section">
+    <h2>✖️ ¡Tabla de Multiplicar!</h2>
+    <p class="sub">¡Más de 100 ejercicios con historias divertidas!</p>
+    <div class="mult-streak">
+      <div class="streak-box"><div class="streak-num total" id="m-done">0</div><div class="streak-lbl">Hechos</div></div>
+      <div class="streak-box"><div class="streak-num fire"  id="m-streak">0</div><div class="streak-lbl">🔥 Racha</div></div>
+      <div class="streak-box"><div class="streak-num correct" id="m-ok">0</div><div class="streak-lbl">✅ Correctas</div></div>
+      <div class="streak-box"><div class="streak-num" style="color:#FFD700" id="m-best">0</div><div class="streak-lbl">⭐ Mejor racha</div></div>
+    </div>
+    <div class="progress-label" id="m-progress-label">Ejercicio 1 de 108</div>
+    <div class="mult-progress"><div class="mult-progress-bar" id="m-prog-bar" style="width:0%"></div></div>
+    <div class="mult-card">
+      <span class="mult-emoji" id="m-emoji">🐾</span>
+      <div class="mult-context" id="m-context"></div>
+      <div class="mult-problem" id="m-problem">3 × 4 = ?</div>
+    </div>
+    <div class="mult-visual" id="m-visual"></div>
+    <div class="feedback" id="m-feedback"></div>
+    <div class="choices-grid" id="m-choices"></div>
+    <div class="game-controls">
+      <button class="btn btn-hint" onclick="showMultHint()">👀 Mostrar grupos</button>
+      <button class="btn btn-next" onclick="nextMult()">⏭️ Saltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECCIÓN 3 — PATRONES
+════════════════════════════════════════════════════════════ -->
+<div id="patrones" class="section">
+  <div class="mult-section">
+    <h2>🔄 ¡Patrones y Secuencias!</h2>
+    <p class="sub">¡Descubre la regla y completa la secuencia!</p>
+    <div class="mult-streak">
+      <div class="streak-box"><div class="streak-num total" id="p-done">0</div><div class="streak-lbl">Hechos</div></div>
+      <div class="streak-box"><div class="streak-num fire"  id="p-streak">0</div><div class="streak-lbl">🔥 Racha</div></div>
+      <div class="streak-box"><div class="streak-num correct" id="p-ok">0</div><div class="streak-lbl">✅ Correctas</div></div>
+      <div class="streak-box"><div class="streak-num" style="color:#FFD700" id="p-best">0</div><div class="streak-lbl">⭐ Mejor racha</div></div>
+    </div>
+    <div class="progress-label" id="p-progress-label">Ejercicio 1</div>
+    <div class="mult-progress"><div class="mult-progress-bar" id="p-prog-bar" style="width:0%"></div></div>
+    <div class="mult-card">
+      <span class="mult-emoji" id="p-emoji">🔢</span>
+      <div class="mult-context" id="p-context">Encuentra el siguiente número</div>
+      <div id="p-display"></div>
+    </div>
+    <div class="pat-rule-banner" id="p-hint-banner" style="display:none;"></div>
+    <div class="feedback" id="p-feedback"></div>
+    <div class="choices-grid" id="p-choices"></div>
+    <div class="game-controls">
+      <button class="btn btn-hint" onclick="showPatHint()">💡 Pista</button>
+      <button class="btn btn-next" onclick="nextPat()">⏭️ Saltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECCIÓN 4 — PATRONES ×÷
+════════════════════════════════════════════════════════════ -->
+<div id="patrones-mul" class="section">
+  <div class="mult-section">
+    <h2>🚀 ¡Patrones de ×÷!</h2>
+    <p class="sub">¡Secuencias que crecen multiplicando o se reducen dividiendo!</p>
+    <div class="mult-streak">
+      <div class="streak-box"><div class="streak-num total" id="pm-done">0</div><div class="streak-lbl">Hechos</div></div>
+      <div class="streak-box"><div class="streak-num fire"  id="pm-streak">0</div><div class="streak-lbl">🔥 Racha</div></div>
+      <div class="streak-box"><div class="streak-num correct" id="pm-ok">0</div><div class="streak-lbl">✅ Correctas</div></div>
+      <div class="streak-box"><div class="streak-num" style="color:#FFD700" id="pm-best">0</div><div class="streak-lbl">⭐ Mejor racha</div></div>
+    </div>
+    <div class="progress-label" id="pm-progress-label">Ejercicio 1</div>
+    <div class="mult-progress"><div class="mult-progress-bar" id="pm-prog-bar" style="width:0%"></div></div>
+    <div class="mult-card">
+      <span class="mult-emoji" id="pm-emoji">🚀</span>
+      <div class="mult-context" id="pm-context">Descubre la regla multiplicativa</div>
+      <div id="pm-display"></div>
+    </div>
+    <div class="pat-rule-banner" id="pm-hint-banner" style="display:none;"></div>
+    <div class="feedback" id="pm-feedback"></div>
+    <div class="choices-grid" id="pm-choices"></div>
+    <div class="game-controls">
+      <button class="btn btn-hint" onclick="showPatMulHint()">💡 Pista</button>
+      <button class="btn btn-next" onclick="nextPatMul()">⏭️ Saltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECCIÓN 5 — MULTIPLICACIONES GRANDES 🏔️
+════════════════════════════════════════════════════════════ -->
+<div id="bigmul" class="section">
+  <div class="mult-section">
+    <h2>🏔️ ¡Multiplicaciones Grandes!</h2>
+    <p class="sub">Primero el cálculo pequeño, luego agrega los ceros. ¡Fácil!</p>
+
+    <!-- Explicación fija -->
+    <div class="bigmul-card" style="margin-bottom:20px;">
+      <div class="bigmul-title">🧠 El truco</div>
+      <p style="color:#a9cce3; margin-bottom:16px; font-size:0.95rem;">Cuando multiplicas números grandes con ceros al final, puedes hacer el cálculo pequeño y después agregar los ceros que sobran.</p>
+      <div class="step-cards">
+        <div class="step-card">
+          <div class="step-num-badge">1</div>
+          <p>Separa los <strong>ceros del final</strong><br>Ejemplo: <strong>4 × 12.000</strong><br>→ ceros: <strong>3 ceros</strong></p>
+        </div>
+        <div class="step-card">
+          <div class="step-num-badge">2</div>
+          <p>Resuelve la <strong>multiplicación pequeña</strong><br>4 × 12 = <strong>48</strong></p>
+        </div>
+        <div class="step-card">
+          <div class="step-num-badge">3</div>
+          <p>Agrega los <strong>ceros que separaste</strong><br>48 + 000 = <strong>48.000</strong> ✅</p>
+        </div>
+      </div>
+      <div style="margin-top:16px; font-family:'Fredoka One',cursive; font-size:1rem; color:#85c1e9; margin-bottom:8px;">✨ Más ejemplos:</div>
+      <div class="bigmul-example-row">
+        <span>5 × 3.000</span>
+        <span class="arrow-step">→</span>
+        <span>5 × 3 <span class="eq">=</span> <strong>15</strong></span>
+        <span class="arrow-step">→</span>
+        <span>+000</span>
+        <span class="arrow-step">=</span>
+        <span class="res">15.000</span>
+      </div>
+      <div class="bigmul-example-row">
+        <span>7 × 200</span>
+        <span class="arrow-step">→</span>
+        <span>7 × 2 <span class="eq">=</span> <strong>14</strong></span>
+        <span class="arrow-step">→</span>
+        <span>+00</span>
+        <span class="arrow-step">=</span>
+        <span class="res">1.400</span>
+      </div>
+      <div class="bigmul-example-row">
+        <span>6 × 50.000</span>
+        <span class="arrow-step">→</span>
+        <span>6 × 5 <span class="eq">=</span> <strong>30</strong></span>
+        <span class="arrow-step">→</span>
+        <span>+0000</span>
+        <span class="arrow-step">=</span>
+        <span class="res">300.000</span>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="mult-streak">
+      <div class="streak-box"><div class="streak-num total" id="bm-done">0</div><div class="streak-lbl">Hechos</div></div>
+      <div class="streak-box"><div class="streak-num fire"  id="bm-streak">0</div><div class="streak-lbl">🔥 Racha</div></div>
+      <div class="streak-box"><div class="streak-num correct" id="bm-ok">0</div><div class="streak-lbl">✅ Correctas</div></div>
+    </div>
+
+    <div class="progress-label" id="bm-progress-label">Ejercicio 1</div>
+    <div class="mult-progress"><div class="mult-progress-bar" id="bm-prog-bar" style="width:0%"></div></div>
+
+    <div class="bigmul-card">
+      <span class="mult-emoji" id="bm-emoji">🏔️</span>
+      <div class="mult-context" id="bm-context">Resuelve la multiplicación grande</div>
+      <div class="mult-problem" id="bm-problem">4 × 12.000 = ?</div>
+
+      <!-- Descomposición visual interactiva -->
+      <div id="bm-decomp" style="margin:16px 0; display:none;">
+        <div style="font-size:0.85rem; color:#85c1e9; margin-bottom:8px; text-transform:uppercase; letter-spacing:1px;">💡 Descomposición:</div>
+        <div class="decomp-wrap" id="bm-decomp-parts"></div>
+        <div class="zeros-count" id="bm-zeros-msg"></div>
+      </div>
+    </div>
+
+    <div class="feedback" id="bm-feedback"></div>
+    <div class="choices-grid" id="bm-choices"></div>
+    <div class="game-controls">
+      <button class="btn btn-hint" onclick="showBmHint()">💡 Ver descomposición</button>
+      <button class="btn btn-next" onclick="nextBm()">⏭️ Saltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECCIÓN 6 — DIVISIBILIDAD 🔍
+════════════════════════════════════════════════════════════ -->
+<div id="divisibilidad" class="section">
+  <div class="mult-section">
+    <h2>🔍 ¡Reglas de Divisibilidad!</h2>
+    <p class="sub">Aprende a reconocer qué números se dividen exactamente entre otros.</p>
+
+    <!-- Tarjetas de referencia -->
+    <div class="divis-section-title">📖 Las reglas</div>
+    <div class="divis-grid">
+      <div class="divis-card d2">
+        <div class="d-emoji">2️⃣</div>
+        <div class="d-number" style="color:#ffaaaa">÷2</div>
+        <div class="d-title">Divisible entre 2</div>
+        <div class="d-rule">El último dígito es <strong>par</strong>: 0, 2, 4, 6 u 8.<br>Si el número termina en uno de esos, ¡se divide!</div>
+        <div class="d-example">✅ 348 → termina en 8 (par)<br>❌ 571 → termina en 1 (impar)</div>
+      </div>
+      <div class="divis-card d3">
+        <div class="d-emoji">3️⃣</div>
+        <div class="d-number" style="color:#aaddff">÷3</div>
+        <div class="d-title">Divisible entre 3</div>
+        <div class="d-rule">Suma todos los dígitos. Si el resultado es divisible entre 3, ¡el número también lo es!</div>
+        <div class="d-example">✅ 612 → 6+1+2 = 9 → 9÷3 = 3 ✓<br>❌ 514 → 5+1+4 = 10 → 10÷3 no es exacto</div>
+      </div>
+      <div class="divis-card d4">
+        <div class="d-emoji">4️⃣</div>
+        <div class="d-number" style="color:#aaffcc">÷4</div>
+        <div class="d-title">Divisible entre 4</div>
+        <div class="d-rule">Mira solo los últimos 2 dígitos. Si ese número de dos cifras es divisible entre 4, ¡listo!</div>
+        <div class="d-example">✅ 7.328 → últimos 2: 28 → 28÷4=7 ✓<br>❌ 5.430 → últimos 2: 30 → 30÷4 no es exacto</div>
+      </div>
+      <div class="divis-card d5">
+        <div class="d-emoji">5️⃣</div>
+        <div class="d-number" style="color:#FFD700">÷5</div>
+        <div class="d-title">Divisible entre 5</div>
+        <div class="d-rule">El último dígito es <strong>0</strong> o <strong>5</strong>. ¡El más fácil de todos!</div>
+        <div class="d-example">✅ 4.750 → termina en 0 ✓<br>✅ 825 → termina en 5 ✓<br>❌ 783 → termina en 3 ✗</div>
+      </div>
+      <div class="divis-card d6">
+        <div class="d-emoji">6️⃣</div>
+        <div class="d-number" style="color:#ddaaff">÷6</div>
+        <div class="d-title">Divisible entre 6</div>
+        <div class="d-rule">Debe ser divisible entre 2 <strong>Y</strong> entre 3 al mismo tiempo. ¡Cumple las dos reglas!</div>
+        <div class="d-example">✅ 312 → par ✓ y 3+1+2=6 ÷3 ✓<br>❌ 314 → par ✓ pero 3+1+4=8 ÷3 ✗</div>
+      </div>
+      <div class="divis-card d7">
+        <div class="d-emoji">7️⃣</div>
+        <div class="d-number" style="color:#aaccff">÷7</div>
+        <div class="d-title">Divisible entre 7</div>
+        <div class="d-rule">No hay un truco visual sencillo. Lo más fácil: <strong>divide directamente</strong> o memoriza múltiplos de 7 (7, 14, 21, 28, 35…).</div>
+        <div class="d-example">✅ 49 → 7×7 = 49 ✓<br>✅ 84 → 7×12 = 84 ✓<br>❌ 50 → no es múltiplo de 7</div>
+      </div>
+      <div class="divis-card d8">
+        <div class="d-emoji">8️⃣</div>
+        <div class="d-number" style="color:#ffcc88">÷8</div>
+        <div class="d-title">Divisible entre 8</div>
+        <div class="d-rule">Mira los últimos 3 dígitos. Si ese número de tres cifras es divisible entre 8, ¡el número también!</div>
+        <div class="d-example">✅ 5.824 → últimos 3: 824 → 824÷8=103 ✓<br>❌ 3.610 → últimos 3: 610 → 610÷8 no es exacto</div>
+      </div>
+      <div class="divis-card d9">
+        <div class="d-emoji">9️⃣</div>
+        <div class="d-number" style="color:#aaffaa">÷9</div>
+        <div class="d-title">Divisible entre 9</div>
+        <div class="d-rule">Suma todos los dígitos. Si el resultado es divisible entre 9, ¡el número también lo es! (Igual que el 3 pero más estricto.)</div>
+        <div class="d-example">✅ 729 → 7+2+9 = 18 → 18÷9=2 ✓<br>❌ 613 → 6+1+3 = 10 → 10÷9 ✗</div>
+      </div>
+      <div class="divis-card d10">
+        <div class="d-emoji">🔟</div>
+        <div class="d-number" style="color:#cccccc">÷10</div>
+        <div class="d-title">Divisible entre 10</div>
+        <div class="d-rule">El último dígito es <strong>0</strong>. ¡Es el más sencillo!</div>
+        <div class="d-example">✅ 5.000 → termina en 0 ✓<br>✅ 780 → termina en 0 ✓<br>❌ 455 → termina en 5 ✗</div>
+      </div>
+    </div>
+
+    <!-- Quiz de divisibilidad -->
+    <div class="divis-section-title">🎮 ¡A practicar!</div>
+
+    <div class="mult-streak">
+      <div class="streak-box"><div class="streak-num total" id="dv-done">0</div><div class="streak-lbl">Hechos</div></div>
+      <div class="streak-box"><div class="streak-num fire"  id="dv-streak">0</div><div class="streak-lbl">🔥 Racha</div></div>
+      <div class="streak-box"><div class="streak-num correct" id="dv-ok">0</div><div class="streak-lbl">✅ Correctas</div></div>
+    </div>
+
+    <div class="divis-quiz-card">
+      <div class="divis-ask" id="dv-ask">¿El número es divisible entre…?</div>
+      <span class="divis-big-num" id="dv-number">648</span>
+      <div style="font-family:'Fredoka One',cursive; font-size:1.6rem; color:#FFD700;" id="dv-divisor-show">¿Es divisible entre <span id="dv-div-num" style="color:#43e97b; font-size:2rem;">3</span>?</div>
+    </div>
+
+    <div class="divis-choices" id="dv-choices"></div>
+    <div class="divis-explain" id="dv-explain"></div>
+    <div class="feedback" id="dv-feedback"></div>
+
+    <div class="game-controls">
+      <button class="btn btn-next" onclick="nextDv()">⏭️ Siguiente</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECCIÓN 7 — PAPOMUDAS 📐
+════════════════════════════════════════════════════════════ -->
+<div id="papomudas" class="section">
+  <div class="mult-section">
+    <h2>📐 ¡PAPOMUDAS!</h2>
+    <p class="sub">El orden correcto para resolver operaciones mixtas</p>
+
+    <!-- Referencia PAPOMUDAS -->
+    <div class="papomudas-info">
+      <div style="font-family:'Fredoka One',cursive; color:#fbc2eb; font-size:1.1rem; margin-bottom:10px; text-align:center;">📌 El orden de las operaciones</div>
+      <div class="papo-order-row">
+        <div class="papo-badge pb-p">PA = Paréntesis</div>
+        <span class="papo-arrow">→</span>
+        <div class="papo-badge pb-a">PO = Potencias</div>
+        <span class="papo-arrow">→</span>
+        <div class="papo-badge pb-m">MU = ×</div>
+        <span class="papo-arrow">→</span>
+        <div class="papo-badge pb-d">D = ÷</div>
+        <span class="papo-arrow">→</span>
+        <div class="papo-badge pb-as">AS = + y −</div>
+      </div>
+      <p style="font-size:0.85rem; color:#a9cce3; text-align:center; margin-top:10px;">
+        Nota: En este nivel <strong style="color:#fbc2eb;">no usamos potencias</strong> todavía. ¡Pero las demás reglas sí aplican! 💡<br>
+        Cuando hay multiplicación y división seguidas, se resuelven <strong style="color:#FFD700;">de izquierda a derecha</strong>. Igual con suma y resta.
+      </p>
+    </div>
+
+    <!-- Stats -->
+    <div class="mult-streak">
+      <div class="streak-box"><div class="streak-num total" id="pp-done">0</div><div class="streak-lbl">Hechos</div></div>
+      <div class="streak-box"><div class="streak-num fire"  id="pp-streak">0</div><div class="streak-lbl">🔥 Racha</div></div>
+      <div class="streak-box"><div class="streak-num correct" id="pp-ok">0</div><div class="streak-lbl">✅ Correctas</div></div>
+      <div class="streak-box"><div class="streak-num" style="color:#FFD700" id="pp-best">0</div><div class="streak-lbl">⭐ Mejor racha</div></div>
+    </div>
+
+    <div class="progress-label" id="pp-progress-label">Ejercicio 1</div>
+    <div class="mult-progress"><div class="mult-progress-bar" id="pp-prog-bar" style="width:0%"></div></div>
+
+    <div class="papomudas-card">
+      <span class="mult-emoji" id="pp-emoji">📐</span>
+      <div class="mult-context" id="pp-context">Resuelve respetando el orden PAPOMUDAS</div>
+      <div class="papo-problem-display" id="pp-problem"></div>
+    </div>
+
+    <div class="papo-step-hint" id="pp-hint"></div>
+    <div class="papo-steps-reveal" id="pp-steps"></div>
+    <div class="feedback" id="pp-feedback"></div>
+    <div class="papo-choices-4" id="pp-choices"></div>
+
+    <div class="game-controls">
+      <button class="btn btn-hint" onclick="showPapoHint()">💡 Ver pasos</button>
+      <button class="btn btn-next" onclick="nextPapo()">⏭️ Saltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CELEBRACIÓN -->
+<div class="celebrate" id="celebrate">
+  <div class="confetti-emojis">🎉🎊🏆</div>
+  <div class="celebrate-title">¡INCREÍBLE!</div>
+  <div style="color:#a9cce3;font-size:1.2rem" id="celebrate-msg"></div>
+  <button class="btn btn-next" style="margin-top:12px" onclick="closeCelebrate()">¡Seguir jugando!</button>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// PLACE VALUE  (igual que versión original)
+// ══════════════════════════════════════════════════════════════
+const pvChallenges = [
+  {num:9605,text:"Nueve mil seiscientos cinco"},{num:3412,text:"Tres mil cuatrocientos doce"},
+  {num:7080,text:"Siete mil ochenta"},{num:5001,text:"Cinco mil uno"},
+  {num:2350,text:"Dos mil trescientos cincuenta"},{num:8714,text:"Ocho mil setecientos catorce"},
+  {num:1234,text:"Un mil doscientos treinta y cuatro"},{num:6500,text:"Seis mil quinientos"},
+  {num:4023,text:"Cuatro mil veintitrés"},{num:9999,text:"Nueve mil novecientos noventa y nueve"},
+  {num:1000,text:"Un mil"},{num:2001,text:"Dos mil uno"},{num:3030,text:"Tres mil treinta"},
+  {num:4400,text:"Cuatro mil cuatrocientos"},{num:5555,text:"Cinco mil quinientos cincuenta y cinco"},
+  {num:6060,text:"Seis mil sesenta"},{num:7007,text:"Siete mil siete"},{num:8080,text:"Ocho mil ochenta"},
+  {num:9100,text:"Nueve mil cien"},{num:1500,text:"Un mil quinientos"},
+  {num:10050,text:"Diez mil cincuenta"},{num:23406,text:"Veintitrés mil cuatrocientos seis"},
+  {num:15000,text:"Quince mil"},{num:30007,text:"Treinta mil siete"},
+  {num:42100,text:"Cuarenta y dos mil cien"},{num:11111,text:"Once mil ciento once"},
+  {num:50500,text:"Cincuenta mil quinientos"},{num:99001,text:"Noventa y nueve mil uno"},
+  {num:20020,text:"Veinte mil veinte"},{num:67890,text:"Sesenta y siete mil ochocientos noventa"},
+  {num:12345,text:"Doce mil trescientos cuarenta y cinco"},{num:98765,text:"Noventa y ocho mil setecientos sesenta y cinco"},
+];
+const DIGIT_COLORS=['#7f8c8d','#e67e22','#f39c12','#27ae60','#2980b9','#8e44ad','#e91e63','#00acc1','#ff5722','#c0392b'];
+let pv={challengeIdx:0,order:[],cells:[null,null,null,null,null],selectedDigit:null,dragDigit:null,dragFromCell:null,correct:0,fail:0,total:0};
+function pvInit(){pv.order=[...Array(pvChallenges.length).keys()].sort(()=>Math.random()-0.5);pv.challengeIdx=0;loadPVChallenge();}
+function loadPVChallenge(){pv.cells=[null,null,null,null,null];pv.selectedDigit=null;pv.dragDigit=null;pv.dragFromCell=null;const ch=currentChallenge();document.getElementById('pv-challenge-text').textContent=ch.text;document.getElementById('pv-feedback').style.display='none';document.getElementById('pv-hint-box').style.display='none';renderBank();renderCells();}
+function currentChallenge(){return pvChallenges[pv.order[pv.challengeIdx%pv.order.length]];}
+function renderBank(){const bank=document.getElementById('pv-digit-bank');bank.innerHTML='';for(let d=0;d<=9;d++){const ds=String(d);const chip=document.createElement('div');chip.className='digit-chip'+(pv.selectedDigit===ds?' selected':'');chip.style.cssText=`background:${DIGIT_COLORS[d]};cursor:grab;color:white;`;chip.textContent=ds;chip.draggable=true;chip.addEventListener('dragstart',e=>{pv.dragDigit=ds;pv.dragFromCell=null;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',ds);});chip.addEventListener('click',()=>{pv.selectedDigit=(pv.selectedDigit===ds)?null:ds;renderBank();});addTouchDragFromBank(chip,ds);bank.appendChild(chip);}bank.ondragover=e=>e.preventDefault();bank.ondrop=e=>{e.preventDefault();if(pv.dragFromCell!==null){pv.cells[pv.dragFromCell]=null;pv.dragFromCell=null;pv.dragDigit=null;renderCells();}};}
+function renderCells(){document.querySelectorAll('.pv-cell').forEach((cell,pos)=>{const d=pv.cells[pos];cell.innerHTML='';cell.classList.remove('has-digit','drop-over');if(d!==null){cell.classList.add('has-digit');const chip=document.createElement('div');chip.className='placed-chip';chip.textContent=d;chip.style.cssText=`background:${DIGIT_COLORS[Number(d)]};width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:'Fredoka One',cursive;font-size:2rem;color:white;cursor:grab;user-select:none;box-shadow:0 4px 0 rgba(0,0,0,0.35);`;chip.draggable=true;chip.addEventListener('dragstart',e=>{pv.dragDigit=d;pv.dragFromCell=pos;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',d);setTimeout(()=>{chip.style.opacity='0.25';},0);});chip.addEventListener('dragend',()=>{chip.style.opacity='1';renderCells();renderBank();});chip.addEventListener('click',e=>{e.stopPropagation();pv.cells[pos]=null;pv.selectedDigit=null;renderBank();renderCells();});addTouchDragFromCell(chip,pos);const x=document.createElement('div');x.textContent='✕';x.style.cssText='position:absolute;top:4px;right:6px;font-size:0.55rem;opacity:0.5;cursor:pointer;z-index:2;';x.onclick=e=>{e.stopPropagation();pv.cells[pos]=null;renderBank();renderCells();};cell.style.position='relative';cell.appendChild(chip);cell.appendChild(x);}else{const ph=document.createElement('span');ph.textContent='?';ph.style.cssText='opacity:0.2;font-size:1.6rem;font-family:"Fredoka One",cursive;';cell.appendChild(ph);}cell.ondragover=e=>{e.preventDefault();cell.classList.add('drop-over');};cell.ondragleave=()=>cell.classList.remove('drop-over');cell.ondrop=e=>{e.preventDefault();cell.classList.remove('drop-over');const digit=e.dataTransfer.getData('text/plain')||pv.dragDigit;if(!digit)return;if(pv.dragFromCell!==null&&pv.dragFromCell!==pos){pv.cells[pv.dragFromCell]=null;}pv.cells[pos]=digit;pv.dragDigit=null;pv.dragFromCell=null;renderCells();renderBank();};cell.addEventListener('click',()=>{if(pv.selectedDigit!==null){pv.cells[pos]=pv.selectedDigit;pv.selectedDigit=null;renderBank();renderCells();}});});}
+function addTouchDragFromBank(el,digit){let clone=null;el.addEventListener('touchstart',e=>{pv.dragDigit=digit;pv.dragFromCell=null;const t=e.touches[0];clone=el.cloneNode(true);clone.style.cssText+=';position:fixed;z-index:9999;pointer-events:none;opacity:0.9;transform:scale(1.25);transition:none;';clone.style.left=(t.clientX-27)+'px';clone.style.top=(t.clientY-27)+'px';document.body.appendChild(clone);},{passive:true});el.addEventListener('touchmove',e=>{if(!clone)return;e.preventDefault();const t=e.touches[0];clone.style.left=(t.clientX-27)+'px';clone.style.top=(t.clientY-27)+'px';highlightCellUnder(t.clientX,t.clientY);},{passive:false});el.addEventListener('touchend',e=>{clearHighlights();if(clone){clone.remove();clone=null;}const t=e.changedTouches[0];const target=getCellUnder(t.clientX,t.clientY);if(target!==null){pv.cells[target]=digit;renderCells();renderBank();}pv.dragDigit=null;});}
+function addTouchDragFromCell(el,fromPos){let clone=null;el.addEventListener('touchstart',e=>{pv.dragDigit=pv.cells[fromPos];pv.dragFromCell=fromPos;const t=e.touches[0];clone=el.cloneNode(true);clone.style.cssText+=';position:fixed;z-index:9999;pointer-events:none;opacity:0.9;transform:scale(1.25);transition:none;';clone.style.left=(t.clientX-28)+'px';clone.style.top=(t.clientY-28)+'px';document.body.appendChild(clone);el.style.opacity='0.2';},{passive:true});el.addEventListener('touchmove',e=>{if(!clone)return;e.preventDefault();const t=e.touches[0];clone.style.left=(t.clientX-28)+'px';clone.style.top=(t.clientY-28)+'px';highlightCellUnder(t.clientX,t.clientY);},{passive:false});el.addEventListener('touchend',e=>{el.style.opacity='1';clearHighlights();if(clone){clone.remove();clone=null;}const t=e.changedTouches[0];const target=getCellUnder(t.clientX,t.clientY);const digit=pv.dragDigit;if(target!==null&&digit!==null){pv.cells[fromPos]=null;pv.cells[target]=digit;}else if(target===null){pv.cells[fromPos]=null;}pv.dragDigit=null;pv.dragFromCell=null;renderCells();renderBank();});}
+function highlightCellUnder(x,y){document.querySelectorAll('.pv-cell').forEach(c=>c.classList.remove('drop-over'));const el=document.elementFromPoint(x,y);const cell=el&&el.closest('.pv-cell');if(cell)cell.classList.add('drop-over');}
+function clearHighlights(){document.querySelectorAll('.pv-cell').forEach(c=>c.classList.remove('drop-over'));}
+function getCellUnder(x,y){const el=document.elementFromPoint(x,y);const cell=el&&el.closest('.pv-cell');if(!cell)return null;return parseInt(cell.dataset.pos);}
+function clearTable(){pv.cells=[null,null,null,null,null];pv.selectedDigit=null;document.getElementById('pv-feedback').style.display='none';document.getElementById('pv-hint-box').style.display='none';renderBank();renderCells();}
+function checkAnswer(){const ch=currentChallenge();const correct=String(ch.num).padStart(5,'0');const fb=document.getElementById('pv-feedback');const answer=pv.cells.map(c=>c===null?'0':c).join('');pv.total++;if(answer===correct){pv.correct++;fb.textContent='🎉 ¡CORRECTO! ¡Eres un genio! 🌟';fb.className='feedback correct';if(pv.correct%5===0)celebrate(`¡${pv.correct} respuestas correctas! ¡Fantástico!`);}else{pv.fail++;const posNames=['Decenas de mil','Unidades de mil','Centenas','Decenas','Unidades'];const errores=[];correct.split('').forEach((c,i)=>{const puesto=pv.cells[i]===null?'0':pv.cells[i];if(puesto!==c)errores.push(`${posNames[i]}: pusiste ${puesto}, era ${c}`);});fb.textContent=`❌ Casi... ${errores.join(' | ')}`;fb.className='feedback wrong';}fb.style.display='block';updatePVScore();}
+function updatePVScore(){document.getElementById('pv-score-ok').textContent=pv.correct;document.getElementById('pv-score-fail').textContent=pv.fail;document.getElementById('pv-score-total').textContent=pv.total;const pct=pv.total>0?pv.correct/pv.total:1;const s=pct>=0.9?5:pct>=0.75?4:pct>=0.6?3:pct>=0.4?2:1;document.getElementById('pv-stars').textContent='⭐'.repeat(s)+'☆'.repeat(5-s);}
+function nextChallenge(){pv.challengeIdx++;loadPVChallenge();}
+function showHint(){const ch=currentChallenge();const numStr=String(ch.num).padStart(5,'0');const names=['Decenas de mil','Unidades de mil','Centenas','Decenas','Unidades'];const colors=['#FF6B6B','#FF8E53','#FFC107','#4CAF50','#2196F3'];const det=document.getElementById('pv-hint-detail');det.innerHTML='';numStr.split('').forEach((d,i)=>{const span=document.createElement('div');span.className='hint-piece';span.style.cssText=`background:${colors[i]};color:${i===2?'#333':'white'};`;span.textContent=`${names[i]}: ${d}`;det.appendChild(span);});document.getElementById('pv-hint-box').style.display='block';}
+
+// ══════════════════════════════════════════════════════════════
+// MULTIPLICATION (igual que versión original)
+// ══════════════════════════════════════════════════════════════
+const stories=[(a,b)=>[`Si tienes ${a} cajas con ${b} manzanas cada una, ¿cuántas manzanas en total?`,'🍎'],(a,b)=>[`Hay ${a} filas de sillas con ${b} sillas cada fila. ¿Cuántas sillas hay?`,'🪑'],(a,b)=>[`Un pulpo tiene ${b} brazos. ¿Cuántos brazos tienen ${a} pulpos?`,'🐙'],(a,b)=>[`Cada niño tiene ${b} globos. Si hay ${a} niños, ¿cuántos globos son?`,'🎈'],(a,b)=>[`Compraste ${a} paquetes de ${b} galletas. ¿Cuántas galletas tienes?`,'🍪'],(a,b)=>[`Un pez tiene ${b} aletas. ¿Cuántas aletas tienen ${a} peces?`,'🐟'],(a,b)=>[`Cada flor tiene ${b} pétalos. Si hay ${a} flores, ¿cuántos pétalos?`,'🌸'],(a,b)=>[`Hay ${a} semanas, con ${b} días cada una. ¿Cuántos días son?`,'📅'],(a,b)=>[`Tienes ${a} cajas de ${b} lápices. ¿Cuántos lápices en total?`,'✏️'],(a,b)=>[`Un gato tiene ${b} patas. ¿Cuántas patas tienen ${a} gatos?`,'🐱'],(a,b)=>[`Hay ${a} bolsas con ${b} monedas. ¿Cuántas monedas son?`,'💰'],(a,b)=>[`En cada caja hay ${b} chocolates. Tienes ${a} cajas. ¿Cuántos chocolates?`,'🍫']];
+const multExercises=[];for(let a=1;a<=9;a++){for(let b=1;b<=12;b++){const r=a*b;const[ctx,emoji]=stories[(a+b)%stories.length](a,b);multExercises.push({a,b,r,ctx,emoji});}}
+multExercises.sort(()=>Math.random()-0.5);
+let mState={idx:0,done:0,ok:0,streak:0,best:0,answered:false};
+function loadMult(){if(mState.idx>=multExercises.length){celebrate(`¡Completaste todos los ejercicios! ¡CAMPEÓN! 🏆`);mState.idx=0;multExercises.sort(()=>Math.random()-0.5);}const ex=multExercises[mState.idx];mState.answered=false;document.getElementById('m-emoji').textContent=ex.emoji;document.getElementById('m-context').textContent=ex.ctx;document.getElementById('m-problem').textContent=`${ex.a} × ${ex.b} = ?`;document.getElementById('m-feedback').style.display='none';document.getElementById('m-visual').style.display='none';const total=multExercises.length;document.getElementById('m-progress-label').textContent=`Ejercicio ${mState.done+1} de ${total}`;document.getElementById('m-prog-bar').style.width=`${(mState.done/total)*100}%`;const range=Math.max(4,Math.floor(ex.r*0.12));const choices=[ex.r];let safety=0;while(choices.length<4&&safety++<50){const off=Math.floor(Math.random()*(range*2+1))-range;const c=ex.r+off;if(c>0&&!choices.includes(c))choices.push(c);}choices.sort(()=>Math.random()-0.5);const grid=document.getElementById('m-choices');grid.innerHTML='';choices.forEach(c=>{const btn=document.createElement('button');btn.className='choice-btn';btn.textContent=c;btn.onclick=()=>answerMult(c,ex.r,btn);grid.appendChild(btn);});updateMStats();}
+function answerMult(chosen,correct,btn){if(mState.answered)return;mState.answered=true;mState.done++;const fb=document.getElementById('m-feedback');if(chosen===correct){btn.classList.add('correct');mState.ok++;mState.streak++;if(mState.streak>mState.best)mState.best=mState.streak;fb.textContent=mState.streak>=3?`🔥 ¡RACHA DE ${mState.streak}! ¡Imparable!`:'🎉 ¡CORRECTO! ¡Muy bien!';fb.className='feedback correct';if(mState.streak>0&&mState.streak%5===0)setTimeout(()=>celebrate(`¡Racha de ${mState.streak} seguidas! 🔥`),400);}else{btn.classList.add('wrong');document.querySelectorAll('.choice-btn').forEach(b=>{if(Number(b.textContent)===correct)b.classList.add('correct');});mState.streak=0;fb.textContent=`❌ Era ${correct}. ¡La próxima aciertas! 💪`;fb.className='feedback wrong';}fb.style.display='block';updateMStats();setTimeout(()=>{mState.idx++;loadMult();},1800);}
+function showMultHint(){const ex=multExercises[mState.idx];const vis=document.getElementById('m-visual');let html='';for(let i=0;i<ex.a;i++){html+=`<span style="background:rgba(255,255,255,0.1);padding:4px 8px;border-radius:8px;">${ex.emoji.repeat(ex.b)}</span>`;}vis.innerHTML=html;vis.style.display='flex';}
+function nextMult(){mState.idx++;mState.done++;mState.streak=0;loadMult();}
+function updateMStats(){document.getElementById('m-done').textContent=mState.done;document.getElementById('m-streak').textContent=mState.streak;document.getElementById('m-ok').textContent=mState.ok;document.getElementById('m-best').textContent=mState.best;}
+
+// ══════════════════════════════════════════════════════════════
+// PATRONES (aditivos)
+// ══════════════════════════════════════════════════════════════
+const patEmojis=['🍎','⭐','🐶','🌸','🐠','🚗','🎈','🍪','🐱','🌻','🦋','🍓','🐝','🌈','🦄','⚽'];
+function buildEmojiRow(count,emoji){if(count<=0)return'∅';if(count>12)return emoji.repeat(12)+` +${count-12}`;return emoji.repeat(count);}
+const patExercises=[];
+for(let start=1;start<=25;start++){for(const step of[2,3,4,5,6,7,8,10]){const seq=[start,start+step,start+step*2,start+step*3];const ans=start+step*4;if(ans>200)continue;patExercises.push({type:'next',seq,ans,step,ctx:'Mira la secuencia y elige el siguiente número.',emoji:'➡️',ruleText:`Sumar ${step} cada vez (+${step})`});}}
+for(let start=100;start>=30;start-=5){for(const step of[2,3,4,5,6,7,8,10]){const ans=start-step*4;if(ans<0)continue;const seq=[start,start-step,start-step*2,start-step*3];patExercises.push({type:'next',seq,ans,step:-step,ctx:'La secuencia baja. ¿Cuál es el siguiente número?',emoji:'⬇️',ruleText:`Restar ${step} cada vez (−${step})`});}}
+for(let start=2;start<=30;start+=2){for(const step of[2,3,4,5,7]){const seq=[start,start+step,start+step*2,start+step*3];const missingIdx=2;patExercises.push({type:'missing',seq,missingIdx,ans:seq[missingIdx],step,ctx:'Encuentra el número que falta en la secuencia.',emoji:'❓',ruleText:`La regla es +${step}`});}}
+for(let start=3;start<=40;start+=4){for(const step of[2,3,4,5,6,7,8,9]){const seq=[start,start+step,start+step*2,start+step*3];patExercises.push({type:'rule',seq,ans:`+${step}`,step,ctx:'¿Cuál es el patrón de formación?',emoji:'🔍',ruleText:`Cada número aumenta de ${step} en ${step}`});}}
+patExercises.sort(()=>Math.random()-0.5);
+let pState={idx:0,done:0,ok:0,streak:0,best:0,answered:false,hintShown:false};
+function renderPat(ex){if(ex.type==='next'){const nums=ex.seq.map(n=>`<div class="pat-num">${n}</div>`).join('<div class="pat-arrow">→</div>');return`<div class="pat-sequence">${nums}<div class="pat-arrow">→</div><div class="pat-num missing">?</div></div>`;}if(ex.type==='missing'){const items=ex.seq.map((n,i)=>i===ex.missingIdx?`<div class="pat-num missing">?</div>`:`<div class="pat-num">${n}</div>`).join('<div class="pat-arrow">→</div>');return`<div class="pat-sequence">${items}</div>`;}if(ex.type==='rule'){const nums=ex.seq.map(n=>`<div class="pat-num">${n}</div>`).join('<div class="pat-arrow">→</div>');return`<div class="pat-sequence">${nums}</div>`;}return'';}
+function buildPatChoices(ex){if(ex.type==='rule'){const correct=ex.ans;const set=new Set([correct]);const candidates=[];for(let s=2;s<=10;s++){candidates.push(`+${s}`);candidates.push(`−${s}`);}candidates.sort(()=>Math.random()-0.5);for(const c of candidates){if(set.size>=4)break;if(c!==correct)set.add(c);}return[...set].sort(()=>Math.random()-0.5);}const correct=ex.ans;const range=Math.max(3,Math.abs(ex.step)||3);const set=new Set([correct]);const seqVals=Array.isArray(ex.seq)?new Set(ex.seq):new Set();let safety=0;while(set.size<4&&safety++<80){const off=Math.floor(Math.random()*(range*2+1))-range;if(off===0)continue;const candidate=correct+off;if(candidate>=0&&!seqVals.has(candidate))set.add(candidate);}return[...set].sort((a,b)=>a-b);}
+function loadPat(){if(pState.idx>=patExercises.length){celebrate(`¡Completaste todos los patrones! 🏆`);pState.idx=0;patExercises.sort(()=>Math.random()-0.5);}const ex=patExercises[pState.idx];pState.answered=false;pState.hintShown=false;document.getElementById('p-emoji').textContent=ex.emoji;document.getElementById('p-context').textContent=ex.ctx;document.getElementById('p-feedback').style.display='none';document.getElementById('p-hint-banner').style.display='none';document.getElementById('p-display').innerHTML=renderPat(ex);const total=patExercises.length;document.getElementById('p-progress-label').textContent=`Ejercicio ${pState.done+1} de ${total}`;document.getElementById('p-prog-bar').style.width=`${(pState.done/total)*100}%`;const choices=buildPatChoices(ex);const grid=document.getElementById('p-choices');grid.innerHTML='';choices.forEach(c=>{const btn=document.createElement('button');btn.className='choice-btn';btn.textContent=c;btn.onclick=()=>answerPat(c,ex.ans,btn);grid.appendChild(btn);});updatePatStats();}
+function answerPat(chosen,correct,btn){if(pState.answered)return;pState.answered=true;pState.done++;const fb=document.getElementById('p-feedback');const ok=String(chosen)===String(correct);if(ok){btn.classList.add('correct');pState.ok++;pState.streak++;if(pState.streak>pState.best)pState.best=pState.streak;fb.textContent=pState.streak>=3?`🔥 ¡RACHA DE ${pState.streak}!`:'🎉 ¡CORRECTO!';fb.className='feedback correct';if(pState.streak>0&&pState.streak%5===0)setTimeout(()=>celebrate(`¡${pState.streak} patrones seguidos! 🔥`),400);}else{btn.classList.add('wrong');document.querySelectorAll('#p-choices .choice-btn').forEach(b=>{if(String(b.textContent)===String(correct))b.classList.add('correct');});pState.streak=0;fb.textContent=`❌ Era ${correct}. ¡La próxima la sacas! 💪`;fb.className='feedback wrong';}fb.style.display='block';updatePatStats();setTimeout(()=>{pState.idx++;loadPat();},2000);}
+function showPatHint(){if(pState.hintShown)return;pState.hintShown=true;const ex=patExercises[pState.idx];const hint=document.getElementById('p-hint-banner');hint.textContent=`💡 ${ex.ruleText}`;hint.style.display='block';}
+function nextPat(){if(!pState.answered){pState.done++;pState.streak=0;}pState.idx++;loadPat();}
+function updatePatStats(){document.getElementById('p-done').textContent=pState.done;document.getElementById('p-streak').textContent=pState.streak;document.getElementById('p-ok').textContent=pState.ok;document.getElementById('p-best').textContent=pState.best;}
+
+// ══════════════════════════════════════════════════════════════
+// PATRONES MULTIPLICATIVOS
+// ══════════════════════════════════════════════════════════════
+const patMulExercises=[];
+for(const f of[2,3,4,5,10]){for(let start=1;start<=8;start++){const seq=[start,start*f,start*f*f,start*f*f*f];const ans=start*f*f*f*f;if(ans>2000)continue;patMulExercises.push({type:'next',seq,ans,multSign:'x',multFactor:f,step:f,ctx:'¡Crece rápido! ¿Cuál es el siguiente número?',emoji:'🚀',ruleText:`Multiplicar por ${f} cada vez (×${f})`});}}
+for(const f of[2,3,4,5]){for(let last=1;last<=5;last++){const top=last*f*f*f*f;if(top>2000)continue;const seq=[top,top/f,top/f/f,top/f/f/f];patMulExercises.push({type:'next',seq,ans:last,multSign:'d',multFactor:f,step:f,ctx:'¡Cada vez más pequeño! ¿Cuál es el siguiente número?',emoji:'📉',ruleText:`Dividir entre ${f} cada vez (÷${f})`});}}
+for(const f of[2,3,4,5,10]){for(let start=1;start<=5;start++){const seq=[start,start*f,start*f*f,start*f*f*f];if(seq[3]>1500)continue;patMulExercises.push({type:'rule',seq,ans:`×${f}`,multSign:'x',multFactor:f,step:f,ctx:'¿Qué operación se hace en cada paso?',emoji:'🔍',ruleText:`Cada número se multiplica por ${f}`});}}
+for(const f of[2,3,4,5]){for(let last=1;last<=5;last++){const top=last*f*f*f;if(top>1500)continue;const seq=[top,top/f,top/f/f,last];patMulExercises.push({type:'rule',seq,ans:`÷${f}`,multSign:'d',multFactor:f,step:f,ctx:'¿Qué operación se hace en cada paso?',emoji:'🔍',ruleText:`Cada número se divide entre ${f}`});}}
+patMulExercises.sort(()=>Math.random()-0.5);
+let pmState={idx:0,done:0,ok:0,streak:0,best:0,answered:false,hintShown:false};
+function renderPatMul(ex){if(ex.type==='next'){const nums=ex.seq.map(n=>`<div class="pat-num">${n}</div>`).join('<div class="pat-arrow">→</div>');return`<div class="pat-sequence">${nums}<div class="pat-arrow">→</div><div class="pat-num missing">?</div></div>`;}if(ex.type==='rule'){const nums=ex.seq.map(n=>`<div class="pat-num">${n}</div>`).join('<div class="pat-arrow">→</div>');return`<div class="pat-sequence">${nums}</div>`;}return'';}
+function buildPatMulChoices(ex){if(ex.type==='rule'){const correct=ex.ans;const set=new Set([correct]);const candidates=[];for(const s of[2,3,4,5,6,10]){candidates.push(`×${s}`);candidates.push(`÷${s}`);}candidates.sort(()=>Math.random()-0.5);for(const c of candidates){if(set.size>=4)break;if(c!==correct)set.add(c);}return[...set].sort(()=>Math.random()-0.5);}const correct=ex.ans;const range=Math.max(4,Math.ceil(Math.abs(correct)*0.25));const set=new Set([correct]);const seqVals=new Set(ex.seq);let safety=0;while(set.size<4&&safety++<80){const off=Math.floor(Math.random()*(range*2+1))-range;if(off===0)continue;const candidate=correct+off;if(candidate>0&&!seqVals.has(candidate))set.add(candidate);}return[...set].sort((a,b)=>a-b);}
+function loadPatMul(){if(pmState.idx>=patMulExercises.length){celebrate(`¡Completaste todos los patrones ×÷! 🏆`);pmState.idx=0;patMulExercises.sort(()=>Math.random()-0.5);}const ex=patMulExercises[pmState.idx];pmState.answered=false;pmState.hintShown=false;document.getElementById('pm-emoji').textContent=ex.emoji;document.getElementById('pm-context').textContent=ex.ctx;document.getElementById('pm-feedback').style.display='none';document.getElementById('pm-hint-banner').style.display='none';document.getElementById('pm-display').innerHTML=renderPatMul(ex);const total=patMulExercises.length;document.getElementById('pm-progress-label').textContent=`Ejercicio ${pmState.done+1} de ${total}`;document.getElementById('pm-prog-bar').style.width=`${(pmState.done/total)*100}%`;const choices=buildPatMulChoices(ex);const grid=document.getElementById('pm-choices');grid.innerHTML='';choices.forEach(c=>{const btn=document.createElement('button');btn.className='choice-btn';btn.textContent=c;btn.onclick=()=>answerPatMul(c,ex.ans,btn);grid.appendChild(btn);});updatePatMulStats();}
+function answerPatMul(chosen,correct,btn){if(pmState.answered)return;pmState.answered=true;pmState.done++;const fb=document.getElementById('pm-feedback');const ok=String(chosen)===String(correct);if(ok){btn.classList.add('correct');pmState.ok++;pmState.streak++;if(pmState.streak>pmState.best)pmState.best=pmState.streak;fb.textContent=pmState.streak>=3?`🔥 ¡RACHA DE ${pmState.streak}!`:'🎉 ¡CORRECTO!';fb.className='feedback correct';}else{btn.classList.add('wrong');document.querySelectorAll('#pm-choices .choice-btn').forEach(b=>{if(String(b.textContent)===String(correct))b.classList.add('correct');});pmState.streak=0;fb.textContent=`❌ Era ${correct}. ¡La próxima la sacas! 💪`;fb.className='feedback wrong';}fb.style.display='block';updatePatMulStats();setTimeout(()=>{pmState.idx++;loadPatMul();},2000);}
+function showPatMulHint(){if(pmState.hintShown)return;pmState.hintShown=true;const ex=patMulExercises[pmState.idx];const hint=document.getElementById('pm-hint-banner');hint.textContent=`💡 ${ex.ruleText}`;hint.style.display='block';}
+function nextPatMul(){if(!pmState.answered){pmState.done++;pmState.streak=0;}pmState.idx++;loadPatMul();}
+function updatePatMulStats(){document.getElementById('pm-done').textContent=pmState.done;document.getElementById('pm-streak').textContent=pmState.streak;document.getElementById('pm-ok').textContent=pmState.ok;document.getElementById('pm-best').textContent=pmState.best;}
+
+// ══════════════════════════════════════════════════════════════
+// SECCIÓN 5 — MULTIPLICACIONES GRANDES
+// ══════════════════════════════════════════════════════════════
+// Generar ejercicios: A × B000 o A000 × B
+function genBigMulExercises() {
+  const exs = [];
+  // Formas: [factor pequeño A] × [factor con ceros]
+  // zeros: 10, 100, 1000, 10000, 50, 500, 5000, 200, 2000...
+  const multipliers = [10, 100, 1000, 10000, 20, 30, 50, 200, 300, 500, 2000, 3000, 5000, 15000, 20000];
+  for (const mult of multipliers) {
+    for (let a = 2; a <= 9; a++) {
+      const result = a * mult;
+      if (result > 200000) continue;
+      // Descomponer el multiplier
+      const zerosCount = mult.toString().match(/0+$/)?.[0]?.length || 0;
+      const smallMult = mult / Math.pow(10, zerosCount);
+      const smallCalc = a * smallMult;
+      const zeros = Math.pow(10, zerosCount);
+      exs.push({
+        a, mult, result,
+        smallA: a, smallB: smallMult,
+        smallResult: smallCalc,
+        zerosCount,
+        emoji: ['🏔️','🌊','🚂','✈️','🏙️','🌍','🚀','🎯','💎','🔥'][a % 10],
+        ctx: `Usa el truco: haz el cálculo pequeño y agrega los ceros`
+      });
+    }
+  }
+  // También ejercicios tipo A2 × B000 (ej: 4 × 12.000)
+  const bigFactors = [[12,3],[15,3],[25,2],[11,3],[20,3],[30,2],[50,2],[25,3],[40,2],[60,2],[75,2]];
+  for (const [small, zc] of bigFactors) {
+    for (let a = 2; a <= 9; a++) {
+      const mult = small * Math.pow(10, zc);
+      const result = a * mult;
+      if (result > 300000) continue;
+      exs.push({
+        a, mult, result,
+        smallA: a, smallB: small,
+        smallResult: a * small,
+        zerosCount: zc,
+        emoji: ['🧠','🌟','⚡','🎪','🏆','🎲','💡','🌈','🎁','🦁'][a % 10],
+        ctx: `Primero ${a} × ${small}, luego agrega los ceros`
+      });
+    }
+  }
+  return exs.sort(() => Math.random() - 0.5);
+}
+const bmExercises = genBigMulExercises();
+let bmState = { idx:0, done:0, ok:0, streak:0, answered:false };
+
+function loadBm() {
+  if (bmState.idx >= bmExercises.length) {
+    celebrate('¡Dominaste las multiplicaciones grandes! 🏔️');
+    bmState.idx = 0;
+    bmExercises.sort(() => Math.random() - 0.5);
+  }
+  const ex = bmExercises[bmState.idx];
+  bmState.answered = false;
+
+  document.getElementById('bm-emoji').textContent = ex.emoji;
+  document.getElementById('bm-context').textContent = ex.ctx;
+  // Formatear número con puntos
+  const fmtNum = n => n.toLocaleString('es-CL');
+  document.getElementById('bm-problem').textContent = `${ex.a} × ${fmtNum(ex.mult)} = ?`;
+  document.getElementById('bm-feedback').style.display = 'none';
+  document.getElementById('bm-decomp').style.display = 'none';
+
+  const total = bmExercises.length;
+  document.getElementById('bm-progress-label').textContent = `Ejercicio ${bmState.done+1} de ${total}`;
+  document.getElementById('bm-prog-bar').style.width = `${(bmState.done/total)*100}%`;
+
+  // Choices
+  const correct = ex.result;
+  const set = new Set([correct]);
+  const bases = [correct + Math.pow(10, ex.zerosCount), correct - Math.pow(10, ex.zerosCount), (ex.smallResult+1)*Math.pow(10,ex.zerosCount), (ex.smallResult-1)*Math.pow(10,ex.zerosCount), correct*10, correct/10];
+  for (const c of bases) { if (set.size>=4) break; if (c>0 && c!==correct && Number.isInteger(c)) set.add(c); }
+  let s2=0; while(set.size<4 && s2++<30) { const rnd=correct+Math.pow(10,ex.zerosCount)*(Math.floor(Math.random()*4)-2); if(rnd>0&&rnd!==correct&&Number.isInteger(rnd))set.add(rnd); }
+  const choices=[...set].slice(0,4).sort((a,b)=>a-b);
+
+  const grid = document.getElementById('bm-choices');
+  grid.innerHTML = '';
+  choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = fmtNum(c);
+    btn.onclick = () => answerBm(c, correct, btn);
+    grid.appendChild(btn);
+  });
+  updateBmStats();
+}
+
+function answerBm(chosen, correct, btn) {
+  if (bmState.answered) return;
+  bmState.answered = true;
+  bmState.done++;
+  const fb = document.getElementById('bm-feedback');
+  const fmtNum = n => n.toLocaleString('es-CL');
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    bmState.ok++;
+    bmState.streak++;
+    fb.textContent = bmState.streak >= 3 ? `🔥 ¡RACHA DE ${bmState.streak}! ¡Genio de los grandes!` : '🎉 ¡CORRECTO! ¡Perfecto truco!';
+    fb.className = 'feedback correct';
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('#bm-choices .choice-btn').forEach(b => { if (b.textContent.replace(/\./g,'').replace(',','')==fmtNum(correct).replace(/\./g,'').replace(',','') || b.textContent===fmtNum(correct)) b.classList.add('correct'); });
+    bmState.streak = 0;
+    fb.textContent = `❌ Era ${fmtNum(correct)}. ¡Recuerda: pequeño primero, luego ceros! 💪`;
+    fb.className = 'feedback wrong';
+  }
+  fb.style.display = 'block';
+  // Mostrar descomposición
+  showBmDecompInline(bmExercises[bmState.idx - 1] || bmExercises[bmState.idx]);
+  updateBmStats();
+  setTimeout(() => { bmState.idx++; loadBm(); }, 2200);
+}
+
+function showBmDecompInline(ex) {
+  const fmtNum = n => n.toLocaleString('es-CL');
+  const zerosStr = '0'.repeat(ex.zerosCount);
+  const div = document.getElementById('bm-decomp');
+  document.getElementById('bm-decomp-parts').innerHTML = `
+    <div class="decomp-box decomp-small">${ex.smallA} × ${ex.smallB}</div>
+    <div class="decomp-op">=</div>
+    <div class="decomp-box decomp-small">${ex.smallResult}</div>
+    <div class="decomp-op">→</div>
+    <div class="decomp-box decomp-zeros">+${zerosStr}</div>
+    <div class="decomp-op">=</div>
+    <div class="decomp-box decomp-result">${fmtNum(ex.result)}</div>
+  `;
+  document.getElementById('bm-zeros-msg').textContent = `Se agregan ${ex.zerosCount} cero${ex.zerosCount>1?'s':''} porque ${fmtNum(ex.mult)} tiene ${ex.zerosCount} cero${ex.zerosCount>1?'s':''} al final`;
+  div.style.display = 'block';
+}
+
+function showBmHint() {
+  const ex = bmExercises[bmState.idx];
+  showBmDecompInline(ex);
+}
+function nextBm() { if(!bmState.answered){bmState.done++;bmState.streak=0;} bmState.idx++; loadBm(); }
+function updateBmStats() { document.getElementById('bm-done').textContent=bmState.done; document.getElementById('bm-streak').textContent=bmState.streak; document.getElementById('bm-ok').textContent=bmState.ok; }
+
+// ══════════════════════════════════════════════════════════════
+// SECCIÓN 6 — DIVISIBILIDAD
+// ══════════════════════════════════════════════════════════════
+function isDivisible(n, d) { return n % d === 0; }
+function digitSum(n) { return String(n).split('').reduce((a,c)=>a+Number(c),0); }
+function last2(n) { return n % 100; }
+function last3(n) { return n % 1000; }
+
+function dvExplain(n, d) {
+  switch(d) {
+    case 2: return `El último dígito de ${n} es ${n%10}, que es ${n%2===0?'PAR ✅':'IMPAR ❌'}.`;
+    case 3: { const s=digitSum(n); return `Suma de dígitos: ${String(n).split('').join('+')} = ${s}. ${s%3===0?`${s} ÷ 3 = ${s/3} ✅`:`${s} ÷ 3 no es exacto ❌`}`; }
+    case 4: { const l2=last2(n); return `Últimos 2 dígitos: ${l2}. ${l2%4===0?`${l2} ÷ 4 = ${l2/4} ✅`:`${l2} ÷ 4 no es exacto ❌`}`; }
+    case 5: return `El último dígito de ${n} es ${n%10}. ${n%5===0?'Termina en 0 o 5 ✅':'No termina en 0 ni 5 ❌'}`;
+    case 6: { const par=n%2===0; const s=digitSum(n); return `÷2: último dígito ${n%10} (${par?'par ✅':'impar ❌'}) | ÷3: suma dígitos ${s} (${s%3===0?'÷3 ✅':'no ÷3 ❌'}) → ${n%6===0?'¡Cumple ambas! ✅':'No cumple las dos ❌'}`; }
+    case 7: return `Comprueba dividiendo: ${n} ÷ 7 = ${(n/7).toFixed(2)} → ${n%7===0?'¡Exacto! ✅':'No es exacto ❌'}`;
+    case 8: { const l3=last3(n); return `Últimos 3 dígitos: ${l3}. ${l3%8===0?`${l3} ÷ 8 = ${l3/8} ✅`:`${l3} ÷ 8 no es exacto ❌`}`; }
+    case 9: { const s=digitSum(n); return `Suma de dígitos: ${String(n).split('').join('+')} = ${s}. ${s%9===0?`${s} ÷ 9 = ${s/9} ✅`:`${s} ÷ 9 no es exacto ❌`}`; }
+    case 10: return `El último dígito es ${n%10}. ${n%10===0?'Termina en 0 ✅':'No termina en 0 ❌'}`;
+    default: return '';
+  }
+}
+
+function genDvExercises() {
+  const exs = [];
+  // Números de 2-5 dígitos, divisores 2-10
+  const divisors = [2,3,4,5,6,7,8,9,10];
+  for (const d of divisors) {
+    // 6 divisibles + 6 no divisibles por cada divisor
+    let cnt = 0;
+    for (let n = 10; n <= 9999 && cnt < 12; n++) {
+      if (n % d === 0 && cnt < 6) { exs.push({ n, d, answer: true }); cnt++; }
+      if (n % d !== 0 && cnt >= 6 && cnt < 12) { exs.push({ n, d, answer: false }); cnt++; }
+    }
+  }
+  return exs.sort(() => Math.random() - 0.5);
+}
+const dvExercises = genDvExercises();
+let dvState = { idx:0, done:0, ok:0, streak:0, answered:false };
+
+function loadDv() {
+  if (dvState.idx >= dvExercises.length) {
+    celebrate('¡Eres maestro de la divisibilidad! 🔍');
+    dvState.idx = 0;
+    dvExercises.sort(() => Math.random() - 0.5);
+  }
+  const ex = dvExercises[dvState.idx];
+  dvState.answered = false;
+  document.getElementById('dv-number').textContent = ex.n;
+  document.getElementById('dv-div-num').textContent = ex.d;
+  document.getElementById('dv-feedback').style.display = 'none';
+  document.getElementById('dv-explain').style.display = 'none';
+
+  const grid = document.getElementById('dv-choices');
+  grid.innerHTML = `
+    <button class="divis-btn d-yes" onclick="answerDv(true, ${ex.answer})">✅ Sí se divide</button>
+    <button class="divis-btn d-no"  onclick="answerDv(false, ${ex.answer})">❌ No se divide</button>
+  `;
+  updateDvStats();
+}
+
+function answerDv(chosen, correct) {
+  if (dvState.answered) return;
+  dvState.answered = true;
+  dvState.done++;
+  const ex = dvExercises[dvState.idx];
+  const fb = document.getElementById('dv-feedback');
+  const exp = document.getElementById('dv-explain');
+
+  // Mark buttons
+  document.querySelectorAll('.divis-btn').forEach(b => {
+    const isYes = b.classList.contains('d-yes');
+    const wasChosen = (isYes && chosen) || (!isYes && !chosen);
+    const isCorrect = (isYes && correct) || (!isYes && !correct);
+    if (isCorrect) b.classList.add('d-cor');
+    else if (wasChosen && !isCorrect) b.classList.add('d-wrg');
+  });
+
+  exp.textContent = dvExplain(ex.n, ex.d);
+  exp.style.display = 'block';
+
+  if (chosen === correct) {
+    dvState.ok++;
+    dvState.streak++;
+    fb.textContent = dvState.streak >= 3 ? `🔥 ¡RACHA DE ${dvState.streak}! ¡Detective numérico!` : '🎉 ¡CORRECTO! ¡Bien aplicada la regla!';
+    fb.className = 'feedback correct';
+  } else {
+    dvState.streak = 0;
+    fb.textContent = `❌ ${correct ? 'Sí se divide' : 'No se divide'}. ¡Lee la explicación abajo!`;
+    fb.className = 'feedback wrong';
+  }
+  fb.style.display = 'block';
+  updateDvStats();
+  setTimeout(() => { dvState.idx++; loadDv(); }, 2500);
+}
+
+function nextDv() { if(!dvState.answered){dvState.done++;dvState.streak=0;} dvState.idx++; loadDv(); }
+function updateDvStats() { document.getElementById('dv-done').textContent=dvState.done; document.getElementById('dv-streak').textContent=dvState.streak; document.getElementById('dv-ok').textContent=dvState.ok; }
+
+// ══════════════════════════════════════════════════════════════
+// SECCIÓN 7 — PAPOMUDAS (sin potencias)
+// ══════════════════════════════════════════════════════════════
+// Tipos de ejercicios:
+// 1) Solo + y − (izquierda a derecha)
+// 2) Solo × y ÷ (izquierda a derecha)
+// 3) Mezcla + − con × ÷ (× antes que +)
+// 4) Con paréntesis (paréntesis primero)
+// 5) Paréntesis + operaciones mixtas
+
+function genPapoExercises() {
+  const exs = [];
+  const rnd = (min,max) => Math.floor(Math.random()*(max-min+1))+min;
+
+  // Tipo 1: +/- solo
+  for (let i=0; i<30; i++) {
+    const a=rnd(1,30), b=rnd(1,20), c=rnd(1,15);
+    const op1=['+','-'][rnd(0,1)], op2=['+','-'][rnd(0,1)];
+    let res = a;
+    res = op1==='+' ? res+b : res-b;
+    res = op2==='+' ? res+c : res-c;
+    if (res < 1) continue;
+    const steps = [
+      `Paso 1: ${a} ${op1} ${b} = ${op1==='+'?a+b:a-b}`,
+      `Paso 2: ${op1==='+'?a+b:a-b} ${op2} ${c} = ${res}`
+    ];
+    exs.push({ expr:`${a} ${op1} ${b} ${op2} ${c}`, ans:res, type:'suma-resta', emoji:'➕', ctx:'¡Resuelve de izquierda a derecha!', hint:`Solo + y −: de izquierda a derecha`, steps });
+  }
+
+  // Tipo 2: ×/÷ solo
+  for (const [a,b,c] of [[2,3,2],[3,4,2],[2,5,3],[4,3,2],[6,2,3],[5,4,2],[3,3,3],[2,6,2],[4,2,3],[8,2,2]]) {
+    const res = a*b*c;
+    exs.push({ expr:`${a} × ${b} × ${c}`, ans:res, type:'mul-div', emoji:'✖️', ctx:'Multiplica de izquierda a derecha', hint:`Solo ×: de izquierda a derecha`, steps:[`Paso 1: ${a} × ${b} = ${a*b}`, `Paso 2: ${a*b} × ${c} = ${res}`] });
+  }
+  for (const [a,b] of [[12,3],[20,4],[18,3],[24,6],[16,4],[15,3],[30,5],[36,6]]) {
+    const res = a/b;
+    exs.push({ expr:`${a} ÷ ${b}`, ans:res, type:'div', emoji:'➗', ctx:'Divide exactamente', hint:`División exacta`, steps:[`${a} ÷ ${b} = ${res}`] });
+  }
+
+  // Tipo 3: mezcla × antes que +
+  const mixData = [
+    [2,3,4,'+',5], [3,4,2,'+',1], [10,2,3,'+',4], [5,3,2,'+',6],
+    [4,2,3,'+',1], [6,2,1,'+',3], [2,5,10,'-',4], [3,3,1,'-',2],
+    [8,1,2,'+',5], [4,3,5,'+',2], [2,4,3,'-',1], [9,1,4,'+',5]
+  ];
+  for (const [a,b,c,op,d] of mixData) {
+    const mulResult = b*c;
+    const res = op==='+' ? a+mulResult+d : a+mulResult-d;
+    if (res<1) continue;
+    exs.push({
+      expr:`${a} ${op} ${b} × ${c} ${op} ${d}`,
+      ans:res, type:'mix', emoji:'🧮',
+      ctx:'¡Ojo! Primero la multiplicación, luego suma/resta',
+      hint:`PAPOMUDAS: primero × (${b}×${c}=${mulResult}), luego + y −`,
+      steps:[`Paso 1 (×): ${b} × ${c} = ${mulResult}`, `Paso 2: ${a} ${op} ${mulResult} ${op} ${d} = ${res}`]
+    });
+  }
+
+  // Tipo 4: con paréntesis
+  const parenData = [
+    [2,'+',[3,4],'×',2], [5,'+',[2,3],'×',4], [3,'×',[4,'+',2],'+',1],
+    [[6,'+',4],'×',3,'-',5], [[2,'+',3],'×',[1,'+',2]], [4,'×',[5,'-',2],'+',3],
+    [[8,'-',3],'×',2,'+',1], [3,'+',[2,'×',4],'-',1], [[3,'+',2],'×',[4,'-',1]],
+    [5,'×',[2,'+',3],'-',4], [[4,'×',2],'+', [3,'×',3]], [[5,'-',1],'×',[2,'+',2]]
+  ];
+  for (const pd of parenData) {
+    try {
+      // Build expression string and compute
+      const [expr, res] = buildParenExpr(pd);
+      if (res===null || res<1 || !Number.isInteger(res) || res>200) continue;
+      const hint = `Primero resuelve lo que está dentro del paréntesis ( )`;
+      exs.push({ expr, ans:res, type:'paren', emoji:'🔢', ctx:'¡Los paréntesis van primero!', hint, steps:[`Paso 1 ( ): resuelve el paréntesis`, `Paso 2: opera el resultado`] });
+    } catch(e) {}
+  }
+
+  // Más ejercicios con paréntesis simples
+  for (let i=0; i<25; i++) {
+    const inner_a=rnd(2,8), inner_b=rnd(2,6), inner_op=['+','-','×'][rnd(0,2)];
+    let innerVal = inner_op==='+'?inner_a+inner_b:inner_op==='-'?inner_a-inner_b:inner_a*inner_b;
+    if (innerVal<1) continue;
+    const outer=rnd(2,5), outerOp=['×','+','-'][rnd(0,2)];
+    let res;
+    if (outerOp==='×') res=innerVal*outer;
+    else if (outerOp==='+') res=innerVal+outer;
+    else res=innerVal-outer;
+    if (res<1||!Number.isInteger(res)) continue;
+    const expr=`(${inner_a} ${inner_op} ${inner_b}) ${outerOp} ${outer}`;
+    exs.push({ expr, ans:res, type:'paren', emoji:'🔢', ctx:'¡Paréntesis primero!',
+      hint:`Dentro del paréntesis: ${inner_a} ${inner_op} ${inner_b} = ${innerVal}`,
+      steps:[`Paso 1 (paréntesis): ${inner_a} ${inner_op} ${inner_b} = ${innerVal}`, `Paso 2: ${innerVal} ${outerOp} ${outer} = ${res}`]
+    });
+  }
+
+  // Tipo 5: mix completo con paréntesis
+  for (let i=0; i<20; i++) {
+    const a=rnd(2,6), b=rnd(2,5), c=rnd(2,4), d=rnd(1,5);
+    const paren=a+b;
+    const res=paren*c+d;
+    if (res>100) continue;
+    exs.push({ expr:`(${a} + ${b}) × ${c} + ${d}`, ans:res, type:'mix-paren', emoji:'🧩',
+      ctx:'Paréntesis, luego ×, luego +. ¡PAPOMUDAS completo!',
+      hint:`1° paréntesis: ${a}+${b}=${paren}  |  2° ×: ${paren}×${c}=${paren*c}  |  3° +: ${paren*c}+${d}=${res}`,
+      steps:[`Paso 1 (paréntesis): ${a}+${b} = ${paren}`,`Paso 2 (×): ${paren} × ${c} = ${paren*c}`,`Paso 3 (+): ${paren*c} + ${d} = ${res}`]
+    });
+  }
+  for (let i=0; i<20; i++) {
+    const a=rnd(2,8), b=rnd(2,4), c=rnd(1,6), d=rnd(2,5);
+    const mulPart=b*c;
+    const paren=a+mulPart;
+    const res=paren*d;
+    if (res>150||res<1) continue;
+    exs.push({ expr:`(${a} + ${b} × ${c}) × ${d}`, ans:res, type:'mix-paren', emoji:'🧩',
+      ctx:'Dentro del paréntesis: primero ×, luego +. ¡PAPOMUDAS!',
+      hint:`Dentro: ${b}×${c}=${mulPart} → ${a}+${mulPart}=${paren} → ×${d}=${res}`,
+      steps:[`Paso 1 (dentro paréntesis, ×): ${b}×${c} = ${mulPart}`,`Paso 2 (dentro paréntesis, +): ${a}+${mulPart} = ${paren}`,`Paso 3 (× exterior): ${paren}×${d} = ${res}`]
+    });
+  }
+
+  return exs.filter(e=>e.ans>=1&&e.ans<=500&&Number.isInteger(e.ans)).sort(()=>Math.random()-0.5);
+}
+
+function buildParenExpr(pd) {
+  // Simple helper for predefined patterns
+  // Returns [exprString, result]
+  function evalNode(n) {
+    if (Array.isArray(n) && n.length===3) {
+      const [l, op, r] = n;
+      const lv = typeof l==='number'?l:evalNode(l);
+      const rv = typeof r==='number'?r:evalNode(r);
+      if (op==='+') return lv+rv;
+      if (op==='-') return lv-rv;
+      if (op==='×') return lv*rv;
+      if (op==='÷') return rv!==0?lv/rv:null;
+    }
+    if (typeof n==='number') return n;
+    return null;
+  }
+  // Build string representation
+  function nodeStr(n, paren=false) {
+    if (typeof n==='number') return String(n);
+    if (Array.isArray(n)&&n.length===3) {
+      const s=`${nodeStr(n[0])} ${n[1]} ${nodeStr(n[2])}`;
+      return paren?`(${s})`:s;
+    }
+    return '';
+  }
+  // For flat arrays like [2,'+',[3,4],'×',2] — interpret as left-to-right with paren sub-arrays
+  if (pd.length===5) {
+    const [a,op1,b,op2,c]=pd;
+    const bIsArr=Array.isArray(b);
+    const aIsArr=Array.isArray(a);
+    const cIsArr=Array.isArray(c);
+    const av=aIsArr?evalNode([a[0],a[1],a[2]]):a;
+    const bv=bIsArr?evalNode([b[0],b[1],b[2]]):b;
+    const cv=cIsArr?evalNode([c[0],c[1],c[2]]):c;
+    if (av===null||bv===null||cv===null) return ['',null];
+    let res = op1==='+'?av+bv:op1==='-'?av-bv:op1==='×'?av*bv:av/bv;
+    res = op2==='+'?res+cv:op2==='-'?res-cv:op2==='×'?res*cv:res/cv;
+    const as=aIsArr?`(${a[0]} ${a[1]} ${a[2]})`:String(a);
+    const bs=bIsArr?`(${b[0]} ${b[1]} ${b[2]})`:String(b);
+    const cs=cIsArr?`(${c[0]} ${c[1]} ${c[2]})`:String(c);
+    return [`${as} ${op1} ${bs} ${op2} ${cs}`, res];
+  }
+  return ['',null];
+}
+
+const papoExercises = genPapoExercises();
+let ppState = { idx:0, done:0, ok:0, streak:0, best:0, answered:false };
+
+function loadPapo() {
+  if (ppState.idx >= papoExercises.length) {
+    celebrate('¡Dominaste el PAPOMUDAS! 📐');
+    ppState.idx = 0;
+    papoExercises.sort(() => Math.random() - 0.5);
+  }
+  const ex = papoExercises[ppState.idx];
+  ppState.answered = false;
+
+  document.getElementById('pp-emoji').textContent = ex.emoji;
+  document.getElementById('pp-context').textContent = ex.ctx;
+  document.getElementById('pp-problem').innerHTML = highlightOps(ex.expr);
+  document.getElementById('pp-feedback').style.display = 'none';
+  document.getElementById('pp-hint').style.display = 'none';
+  document.getElementById('pp-steps').style.display = 'none';
+
+  const total = papoExercises.length;
+  document.getElementById('pp-progress-label').textContent = `Ejercicio ${ppState.done+1} de ${total}`;
+  document.getElementById('pp-prog-bar').style.width = `${(ppState.done/total)*100}%`;
+
+  // Choices
+  const correct = ex.ans;
+  const set = new Set([correct]);
+  let s2=0;
+  while(set.size<4 && s2++<60) {
+    const off = [-1,1,-2,2,-3,3,-5,5,10,-10][Math.floor(Math.random()*10)];
+    const c = correct + off;
+    if (c>0) set.add(c);
+  }
+  const choices = [...set].slice(0,4).sort((a,b)=>a-b);
+
+  const grid = document.getElementById('pp-choices');
+  grid.innerHTML = '';
+  choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'papo-choice-btn';
+    btn.textContent = c;
+    btn.onclick = () => answerPapo(c, correct, btn, ex);
+    grid.appendChild(btn);
+  });
+  updatePpStats();
+}
+
+function highlightOps(expr) {
+  return expr
+    .replace(/\(/g, '<span class="papo-highlight-op">(')
+    .replace(/\)/g, ')</span>')
+    .replace(/×/g, '<span style="color:#43e97b">×</span>')
+    .replace(/÷/g, '<span style="color:#43e97b">÷</span>');
+}
+
+function answerPapo(chosen, correct, btn, ex) {
+  if (ppState.answered) return;
+  ppState.answered = true;
+  ppState.done++;
+  const fb = document.getElementById('pp-feedback');
+  const stepsDiv = document.getElementById('pp-steps');
+
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    ppState.ok++;
+    ppState.streak++;
+    if (ppState.streak > ppState.best) ppState.best = ppState.streak;
+    fb.textContent = ppState.streak >= 3 ? `🔥 ¡RACHA DE ${ppState.streak}! ¡Maestro PAPOMUDAS!` : '🎉 ¡CORRECTO! ¡Orden perfecto!';
+    fb.className = 'feedback correct';
+    if (ppState.streak > 0 && ppState.streak % 5 === 0) setTimeout(() => celebrate(`¡${ppState.streak} PAPOMUDAS seguidos! 🧮`), 400);
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('#pp-choices .papo-choice-btn').forEach(b => { if (Number(b.textContent) === correct) b.classList.add('correct'); });
+    ppState.streak = 0;
+    fb.textContent = `❌ Era ${correct}. ¡Recuerda el orden PAPOMUDAS! 💪`;
+    fb.className = 'feedback wrong';
+  }
+
+  // Show steps
+  stepsDiv.innerHTML = ex.steps.map(s => `<div class="papo-step-line">${s}</div>`).join('');
+  stepsDiv.style.display = 'block';
+  fb.style.display = 'block';
+  updatePpStats();
+  setTimeout(() => { ppState.idx++; loadPapo(); }, 2500);
+}
+
+function showPapoHint() {
+  const ex = papoExercises[ppState.idx];
+  const hint = document.getElementById('pp-hint');
+  hint.textContent = `💡 ${ex.hint}`;
+  hint.style.display = 'block';
+}
+
+function nextPapo() { if(!ppState.answered){ppState.done++;ppState.streak=0;} ppState.idx++; loadPapo(); }
+function updatePpStats() { document.getElementById('pp-done').textContent=ppState.done; document.getElementById('pp-streak').textContent=ppState.streak; document.getElementById('pp-ok').textContent=ppState.ok; document.getElementById('pp-best').textContent=ppState.best; }
+
+// ══════════════════════════════════════════════════════════════
+// TABS & CELEBRATE
+// ══════════════════════════════════════════════════════════════
+function showTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+  const tabIndex = { numeros:0, multi:1, patrones:2, 'patrones-mul':3, bigmul:4, divisibilidad:5, papomudas:6 };
+  const idx = tabIndex[tab] ?? 0;
+  document.querySelectorAll('.tab-btn')[idx]?.classList.add('active');
+}
+function celebrate(msg) { document.getElementById('celebrate-msg').textContent=msg; document.getElementById('celebrate').classList.add('show'); }
+function closeCelebrate() { document.getElementById('celebrate').classList.remove('show'); }
+
+// ══════ START ══════
+pvInit();
+loadMult();
+loadPat();
+loadPatMul();
+loadBm();
+loadDv();
+loadPapo();
+</script>
+</body>
+</html>
